@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Digital Board</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background: #f4f6f9;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 240px;
+      background: #0d1b3f;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sidebar-top {
+      padding: 20px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .menu {
+      margin-top: 30px;
+    }
+
+    .menu div {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .menu div.active,
+    .menu div:hover {
+      background: #1f2d5a;
+    }
+
+    /* USER */
+    .user {
+      padding: 20px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .user div:last-child {
+      cursor: pointer;
+    }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    /* CONTROLS */
+    .controls {
+      display: flex;
+      gap: 10px;
+      background: white;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .primary {
+      background: #5b7cfa;
+      color: white;
+    }
+
+    .primary:hover {
+      background: #4a6be8;
+    }
+
+    .recording {
+      background: red !important;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.8; }
+    }
+
+    /* BOARD */
+    .board {
+      background: white;
+      min-height: 420px;
+      border-radius: 15px;
+      padding: 20px;
+      color: #333;
+      font-size: 16px;
+    }
+
+    .board.empty {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      color: #888;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .board-text {
+      text-align: left;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .interim {
+      color: #6c757d;
+      font-style: italic;
+      border-left: 3px solid #007bff;
+      padding-left: 10px;
+      margin-top: 10px;
+    }
+
+    .language-select {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* SECTIONS */
+    .content-section {
+      display: none;
+    }
+
+    .content-section.active {
+      display: block;
+    }
+
+    .history-list, .documents-grid {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    .history-item, .doc-item {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+    }
+
+    .history-item:hover, .doc-item:hover {
+      background: #f8f9fa;
+    }
+
+    /* MODAL */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 500px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-top">
+    <div class="logo">🎓 AI Board</div>
+    <div class="menu">
+      <div class="active" onclick="showSection('board')">📋 Smart Board</div>
+      <div onclick="showSection('history')">🕘 History</div>
+      <div onclick="showSection('documents')">📁 Documents</div>
+    </div>
+  </div>
+  <div class="user">
+    <div id="userName">👤 User</div>
+    <div style="font-size:12px; opacity:0.7;" id="userRole">Teacher</div>
+    <div style="margin-top:10px; color:#ff6b6b; cursor:pointer;" onclick="logout()">Logout</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- HEADER -->
+  <div class="header">
+    <h2 id="sectionTitle">Smart Board</h2>
+    <div id="userAvatar">👤 <span id="userNameTop">User</span></div>
+  </div>
+
+  <!-- BOARD SECTION -->
+  <div id="board-section" class="content-section active">
+    <!-- CONTROLS -->
+    <div class="controls">
+      <button id="recordBtn" class="primary" onclick="toggleRecording()">🎤 Start Recording</button>
+      <button onclick="clearBoard()">🧹 Clear</button>
+      <button onclick="saveDoc()">💾 Save</button>
+      <select class="language-select" id="inputLang" onchange="updateLanguage()">
+        <option value="en-US">🇺🇸 English</option>
+        <option value="es-ES">🇪🇸 Spanish</option>
+        <option value="fr-FR">🇫🇷 French</option>
+        <option value="de-DE">🇩🇪 German</option>
+        <option value="hi-IN">🇮🇳 Hindi</option>
+      </select>
+    </div>
+
+    <!-- BOARD -->
+    <div id="boardDisplay" class="board empty">
+      🎤 Click "Start Recording" to begin <br>
+      <span style="font-size:14px;">Allow microphone access</span>
+    </div>
+  </div>
+
+  <!-- HISTORY SECTION -->
+  <div id="history-section" class="content-section">
+    <div class="history-list" id="historyList">
+      <div style="text-align: center; padding: 40px; color: #999;">No history yet.</div>
+    </div>
+  </div>
+
+  <!-- DOCUMENTS SECTION -->
+  <div id="documents-section" class="content-section">
+    <div class="documents-grid" id="documentsGrid">
+      <div style="text-align: center; padding: 40px; color: #999;">No documents yet.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modals -->
+<div id="saveModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Save Document</h3>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="form-group">
+      <label>Document Title</label>
+      <input type="text" class="form-control" id="docTitle" placeholder="Enter title">
+    </div>
+    <button class="btn btn-primary" onclick="confirmSave()">Save</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+let user = {
+  email: localStorage.getItem('email') || 'demo@example.com',
+  name: localStorage.getItem('name') || 'Demo User',
+  role: localStorage.getItem('role') || 'Teacher'
+};
+
+let recording = false;
+let recognition = null;
+let transcript = '';
+let fullContent = '';
+let socket = io();
+
+document.getElementById('userName').textContent = user.name;
+document.getElementById('userRole').textContent = user.role;
+document.getElementById('userAvatar').textContent = user.name[0].toUpperCase();
+
+// Replace the working speech recognition from dashboard-fixed.html into dashboard-enhanced.html
+function initSpeechRecognition() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    showError('Speech recognition not supported. Please use Chrome or Edge.');
+    return false;
+  }
+
+  recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+
+  recognition.onstart = function() {
+    console.log('✅ Speech recognition started');
+    document.getElementById('recordingStatus').style.display = 'block';
+    document.getElementById('recordCard').classList.add('recording');
+    document.getElementById('recordCard').innerHTML = '<div class="icon">⏹️</div><h4>Stop Recording</h4><p>Click to stop</p>';
+    
+    // Show swipe-to-clear bar
+    document.getElementById('swipeClearBar').classList.add('visible');
+  };
+
+  recognition.onresult = function(event) {
+    let finalTranscript = '';
+    let interimTranscript = '';
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalTranscript += transcript + ' ';
+      } else {
+        interimTranscript += transcript;
+      }
+    }
+
+    if (finalTranscript) {
+      fullContent += finalTranscript;
+      processText();
+      
+      // Broadcast to students
+      const casualWords = removeCasualWords(fullContent);
+      socket.emit('lecture-update', {
+        content: casualWords.clean,
+        formattedHTML: document.getElementById('boardDisplay').innerHTML
+      });
+    }
+
+    // Show current speech with casual word filtering
+    let displayText = '';
+    if (fullContent) {
+      const casualWords = removeCasualWords(fullContent);
+      const outputLang = document.getElementById('outputLang').value;
+      const translatedText = translateText(casualWords.clean, outputLang);
+      const teacherNotes = generateTeacherNotes(translatedText);
+      const studentNotes = generateSimpleStudentNotes(translatedText);
+      
+      displayText += `
+        <div class="notes-container">
+          <div class="notes-tabs">
+            <button class="tab-btn active" onclick="showNotesTab('teacher')">👨‍🏫 Teacher Notes</button>
+            <button class="tab-btn" onclick="showNotesTab('student')">👨‍🎓 Student Notes</button>
+            <button class="tab-btn" onclick="showNotesTab('raw')">🔧 Raw Clean</button>
+            <button class="tab-btn" onclick="showNotesTab('translate')">🌍 Translate</button>
+          </div>
+          
+          <div id="teacher-tab" class="notes-tab active">
+            ${teacherNotes}
+          </div>
+          
+          <div id="student-tab" class="notes-tab">
+            ${studentNotes}
+          </div>
+          
+          <div id="raw-tab" class="notes-tab">
+            <div class="clean-text">
+              <h4>📝 Clean Notes:</h4>
+              <p>${casualWords.clean}</p>
+            </div>
+          </div>
+          
+          <div id="translate-tab" class="notes-tab">
+            <div class="translation-panel">
+              <h4>🌍 Multilingual Output</h4>
+              <div class="lang-output">
+                <strong>Original (${document.getElementById('inputLang').value}):</strong>
+                <p>${casualWords.clean}</p>
+              </div>
+              <div class="lang-output">
+                <strong>Translated (${outputLang}):</strong>
+                <p>${translatedText}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      if (casualWords.removed.length > 0) {
+        displayText += `<div class="casual-words"><strong>🤖 Removed (${casualWords.stats.noiseReduction}% filtered):</strong> ${casualWords.removed.join(', ')}</div>`;
+      }
+      displayText += `<div style="background: #e3f2fd; padding: 8px; border-radius: 4px; font-size: 0.8em; margin: 5px 0;"><strong>📊 NLP Stats:</strong> ${casualWords.stats.cleanWords}/${casualWords.stats.originalWords} words kept | ${document.getElementById('inputLang').value} → ${outputLang}</div>`;
+    }
+    if (interimTranscript) {
+      displayText += `<div style="color: #6c757d; font-style: italic; padding: 10px; border-left: 3px solid #007bff;"><strong>Speaking:</strong> ${interimTranscript}</div>`;
+    }
+
+    if (displayText) {
+      document.getElementById('notesContent').innerHTML = displayText;
+    }
+  };
+
+  recognition.onerror = function(event) {
+    console.error('❌ Speech error:', event.error);
+    let errorMsg = 'Speech recognition error: ' + event.error;
+    if (event.error === 'not-allowed') {
+      errorMsg = '🚫 Microphone access denied. Please allow microphone access and try again.';
+    } else if (event.error === 'no-speech') {
+      errorMsg = '🔇 No speech detected. Please speak louder.';
+    }
+    showError(errorMsg);
+    stopRecording();
+  };
+
+  recognition.onend = function() {
+    if (recording) {
+      setTimeout(() => {
+        try {
+          recognition.start();
+        } catch (err) {
+          console.error('Failed to restart:', err);
+          stopRecording();
+        }
+      }, 100);
+    }
+  };
+
+  return true;
+}
+
+// Simple translation function
+function translateText(text, targetLang) {
+  if (!text || targetLang === 'en') return text;
+  
+  // Basic translation dictionary for common academic terms
+  const translations = {
+    'es': {
+      'Introduction': 'Introducción',
+      'Chapter': 'Capítulo',
+      'Important': 'Importante',
+      'Note': 'Nota',
+      'Example': 'Ejemplo',
+      'Definition': 'Definición',
+      'Summary': 'Resumen',
+      'Conclusion': 'Conclusión'
+    },
+    'fr': {
+      'Introduction': 'Introduction',
+      'Chapter': 'Chapitre',
+      'Important': 'Important',
+      'Note': 'Note',
+      'Example': 'Exemple',
+      'Definition': 'Définition',
+      'Summary': 'Résumé',
+      'Conclusion': 'Conclusion'
+    },
+    'de': {
+      'Introduction': 'Einführung',
+      'Chapter': 'Kapitel',
+      'Important': 'Wichtig',
+      'Note': 'Notiz',
+      'Example': 'Beispiel',
+      'Definition': 'Definition',
+      'Summary': 'Zusammenfassung',
+      'Conclusion': 'Schlussfolgerung'
+    }
+  };
+  
+  let translatedText = text;
+  if (translations[targetLang]) {
+    Object.keys(translations[targetLang]).forEach(key => {
+      const regex = new RegExp(key, 'gi');
+      translatedText = translatedText.replace(regex, translations[targetLang][key]);
+    });
+  }
+  
+  return translatedText;
+}
+
+function updateLanguage() {
+  const inputLang = document.getElementById('inputLang').value;
+  if (recognition) {
+    recognition.lang = inputLang;
+  }
+}
+
+function generateSimpleStudentNotes(text) {
+  if (!text) return '';
+  
+  // Extract main topic from first sentence
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim());
+  const mainTopic = sentences[0]?.trim() || 'Lecture Notes';
+  
+  // AI analysis for key content
+  const content = sentences.slice(1).join('. ');
+  const keyPoints = extractKeyPoints(content);
+  const advantages = extractAdvantages(content);
+  const disadvantages = extractDisadvantages(content);
+  const keywords = extractKeywords(content);
+  
+  return `
+    <div class="simple-notes">
+      <h1>${mainTopic}</h1>
+      
+      <h2>Key Points:</h2>
+      <ul>
+        ${keyPoints.map(point => `<li>${point}</li>`).join('')}
+      </ul>
+      
+      ${advantages.length > 0 ? `
+        <h2>Advantages:</h2>
+        <ul>
+          ${advantages.map(adv => `<li>${adv}</li>`).join('')}
+        </ul>
+      ` : ''}
+      
+      ${disadvantages.length > 0 ? `
+        <h2>Disadvantages:</h2>
+        <ul>
+          ${disadvantages.map(dis => `<li>${dis}</li>`).join('')}
+        </ul>
+      ` : ''}
+      
+      <h2>Important Keywords:</h2>
+      <p><strong>${keywords.join(', ')}</strong></p>
+    </div>
+  `;
+}
+
+function extractKeyPoints(text) {
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim());
+  return sentences.filter(s => s.length > 20).slice(0, 8);
+}
+
+function extractAdvantages(text) {
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim());
+  return sentences.filter(s => 
+    s.toLowerCase().includes('advantage') || 
+    s.toLowerCase().includes('benefit') || 
+    s.toLowerCase().includes('good') ||
+    s.toLowerCase().includes('positive') ||
+    s.toLowerCase().includes('useful')
+  );
+}
+
+function extractDisadvantages(text) {
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim());
+  return sentences.filter(s => 
+    s.toLowerCase().includes('disadvantage') || 
+    s.toLowerCase().includes('problem') || 
+    s.toLowerCase().includes('bad') ||
+    s.toLowerCase().includes('negative') ||
+    s.toLowerCase().includes('issue')
+  );
+}
+
+function extractKeywords(text) {
+  const words = text.toLowerCase().split(/\W+/);
+  const importantWords = words.filter(word => 
+    word.length > 4 && 
+    !['this', 'that', 'with', 'from', 'they', 'have', 'will', 'been', 'were', 'said', 'each', 'which', 'their', 'time', 'would', 'there', 'could', 'other'].includes(word)
+  );
+  
+  // Get most frequent words
+  const wordCount = {};
+  importantWords.forEach(word => {
+    wordCount[word] = (wordCount[word] || 0) + 1;
+  });
+  
+  return Object.keys(wordCount)
+    .sort((a, b) => wordCount[b] - wordCount[a])
+    .slice(0, 10);
+}
+
+function generateTeacherNotes(text) {
+  if (!text) return '';
+  
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim());
+  let teacherHTML = '<div class="teacher-notes">';
+  
+  // Group sentences into logical sections
+  let sections = [];
+  let currentSection = { title: '', content: [] };
+  
+  sentences.forEach((sentence, index) => {
+    const cleanSentence = sentence.trim();
+    
+    // Detect section breaks
+    if (index === 0 || cleanSentence.length < 60) {
+      if (currentSection.content.length > 0) {
+        sections.push(currentSection);
+      }
+      currentSection = { 
+        title: cleanSentence || `Section ${sections.length + 1}`, 
+        content: [] 
+      };
+    } else {
+      currentSection.content.push(cleanSentence);
+    }
+  });
+  
+  if (currentSection.content.length > 0) {
+    sections.push(currentSection);
+  }
+  
+  // Format sections
+  sections.forEach((section, index) => {
+    teacherHTML += `
+      <div class="lecture-section">
+        <h2>🎓 ${section.title}</h2>
+        <div class="section-content">
+    `;
+    
+    section.content.forEach(point => {
+      teacherHTML += `<p>• ${point}</p>`;
+    });
+    
+    teacherHTML += '</div></div>';
+  });
+  
+  teacherHTML += '</div>';
+  return teacherHTML;
+}
+function removeCasualWords(text) {
+  if (!text) return { clean: '', removed: [] };
+
+  // Advanced NLP casual word categories
+  const casualWordCategories = {
+    fillers: ['um', 'uh', 'er', 'ah', 'hmm', 'hm', 'eh', 'erm'],
+    hedges: ['like', 'you know', 'i mean', 'sort of', 'kind of', 'i think', 'i guess', 'maybe', 'probably', 'perhaps'],
+    intensifiers: ['really', 'very', 'quite', 'pretty', 'totally', 'literally', 'absolutely', 'definitely', 'certainly'],
+    discourse: ['well', 'so', 'anyway', 'basically', 'actually', 'obviously', 'clearly', 'honestly', 'frankly'],
+    confirmations: ['okay', 'ok', 'right', 'alright', 'yeah', 'yes', 'yep', 'sure', 'exactly', 'mhm'],
+    casual_phrases: ['you see', 'i suppose', 'to be honest', 'by the way', 'in my opinion', 'you know what'],
+    repetitions: ['and stuff', 'or whatever', 'and all that', 'and everything', 'something like that'],
+    weak_academic: ['i believe', 'i feel', 'it seems', 'appears to be', 'might be', 'could be']
+  };
+
+  // Flatten all casual words
+  const allCasualWords = Object.values(casualWordCategories).flat();
+  
+  // Background noise filtering patterns
+  let cleanText = text
+    .replace(/\b[aeiou]{3,}\b/gi, ' ')  // Remove vowel stretching
+    .replace(/\b[bcdfghjklmnpqrstvwxyz]{4,}\b/gi, ' ')  // Remove consonant clusters
+    .replace(/\*+|#+|@+/g, ' ')  // Remove symbol noise
+    .replace(/\s{2,}/g, ' ')  // Multiple spaces
+    .trim();
+
+  const words = cleanText.toLowerCase().split(/\s+/);
+  const removed = [];
+  const clean = [];
+  let previousWord = '';
+
+  words.forEach(word => {
+    const cleanWord = word.replace(/[^\w]/g, '');
+    
+    // Remove casual words
+    if (allCasualWords.includes(cleanWord)) {
+      removed.push(word);
+    }
+    // Remove repeated words (stuttering)
+    else if (cleanWord === previousWord && cleanWord.length > 2) {
+      removed.push(word);
+    }
+    // Keep meaningful words
+    else if (cleanWord.length > 1 || /[0-9]/.test(cleanWord)) {
+      clean.push(word);
+      previousWord = cleanWord;
+    }
+  });
+
+  // Advanced text formatting
+  let finalText = clean.join(' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,.!?])/g, '$1')
+    .replace(/(^|\. )([a-z])/g, (match, p1, p2) => p1 + p2.toUpperCase())
+    .trim();
+
+  // Ensure proper sentence ending
+  if (finalText && !/[.!?]$/.test(finalText)) {
+    finalText += '.';
+  }
+
+  return {
+    clean: finalText,
+    removed: [...new Set(removed)],
+    stats: {
+      originalWords: words.length,
+      removedWords: removed.length,
+      cleanWords: clean.length,
+      noiseReduction: Math.round((removed.length / words.length) * 100) || 0
+    }
+  };
+}
+
+function toggleRecording() {
+  if (!recognition && !initSpeechRecognition()) {
+    return;
+  }
+  
+  if (recording) {
+    stopRecording();
+  } else {
+    startRecording();
+  }
+}
+
+function startRecording() {
+  try {
+    recognition.lang = document.getElementById('inputLang').value;
+    recognition.start();
+    recording = true;
+    console.log('🎤 Recording started');
+  } catch (err) {
+    console.error('Start error:', err);
+    showError('Could not start recording: ' + err.message);
+  }
+}
+
+let swipeStartY = 0;
+let swipeBar = null;
+let boardDisplay = null;
+
+function initSwipeGesture() {
+  swipeBar = document.getElementById('swipeClearBar');
+  boardDisplay = document.getElementById('boardDisplay');
+  
+  // Touch events for swipe
+  boardDisplay.addEventListener('touchstart', (e) => {
+    if (e.target.closest('#swipeClearBar')) {
+      swipeStartY = e.touches[0].clientY;
+      swipeBar.classList.add('swiping');
+    }
+  });
+  
+  boardDisplay.addEventListener('touchmove', (e) => {
+    if (swipeBar.classList.contains('swiping')) {
+      const currentY = e.touches[0].clientY;
+      const diff = swipeStartY - currentY;
+      
+      if (diff > 0) {
+        swipeBar.style.transform = `translateY(-${Math.min(diff, 50)}px)`;
+        e.preventDefault();
+      }
+    }
+  });
+  
+  boardDisplay.addEventListener('touchend', (e) => {
+    if (swipeBar.classList.contains('swiping')) {
+      const endY = e.changedTouches[0].clientY;
+      const swipeDistance = swipeStartY - endY;
+      
+      swipeBar.classList.remove('swiping');
+      swipeBar.style.transform = '';
+      
+      if (swipeDistance > 50) {
+        swipeToClear();
+      }
+    }
+  });
+}
+
+function swipeToClear() {
+  if (confirm('🗑️ Clear all notes from the board?\n\nThis will remove all current content but keep it in history.')) {
+    // Save to history before clearing
+    if (fullContent) {
+      saveHistory();
+    }
+    
+    // Clear content
+    transcript = '';
+    fullContent = '';
+    
+    // Reset display
+    document.getElementById('notesContent').innerHTML = `
+      <div style="text-align: center; color: #28a745; padding: 40px;">
+        <h3>✅ Board Cleared!</h3>
+        <p>Continue speaking to add new notes</p>
+      </div>
+    `;
+    
+    // Hide swipe bar temporarily
+    document.getElementById('swipeClearBar').style.opacity = '0.5';
+    setTimeout(() => {
+      document.getElementById('swipeClearBar').style.opacity = '1';
+    }, 1000);
+  }
+}
+
+function stopRecording() {
+  try {
+    if (recognition) {
+      recognition.stop();
+    }
+    recording = false;
+    
+    document.getElementById('recordingStatus').style.display = 'none';
+    document.getElementById('recordCard').classList.remove('recording');
+    document.getElementById('recordCard').innerHTML = '<div class="icon">🎤</div><h4>Start Recording</h4><p>Begin voice-to-text</p>';
+    
+    // Hide swipe-to-clear bar
+    document.getElementById('swipeClearBar').classList.remove('visible');
+    
+    if (fullContent) {
+      processText();
+    }
+    
+    console.log('⏹️ Recording stopped');
+  } catch (err) {
+    console.error('Stop error:', err);
+  }
+}
+
+async function processText() {
+  if (!fullContent.trim()) return;
+  
+  try {
+    const res = await fetch('/api/process-text', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        text: fullContent,
+        email: user.email,
+        audioMetrics: { volume: 0.8, clarity: 0.9, backgroundNoise: 0.1 }
+      })
+    });
+    const data = await res.json();
+    
+    if (data.success && data.formattedHTML) {
+      document.getElementById('boardDisplay').innerHTML = `
+        <div style="background: #e8f5e8; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 0.9em;">
+          <strong>🤖 AI Processed:</strong> Removed casual words and formatted notes
+        </div>
+        ${data.formattedHTML}
+      `;
+      transcript = data.filteredText;
+      saveHistory();
+    }
+  } catch (err) {
+    console.error('Processing error:', err);
+    document.getElementById('boardDisplay').innerHTML = `
+      <div class="lecture-notes">
+        <h3>📝 Your Notes:</h3>
+        <p>${fullContent}</p>
+      </div>
+    `;
+  }
+}
+
+function testMicrophone() {
+  navigator.mediaDevices.getUserMedia({ audio: true })
+    .then(stream => {
+      alert('✅ Microphone is working! You can now use speech recognition.');
+      stream.getTracks().forEach(track => track.stop());
+    })
+    .catch(err => {
+      alert('❌ Microphone test failed: ' + err.message);
+    });
+}
+
+function showDebugInfo() {
+  const info = `
+Browser: ${navigator.userAgent}
+Speech Recognition: ${('webkitSpeechRecognition' in window) ? 'Supported' : 'Not Supported'}
+Microphone: ${navigator.mediaDevices ? 'Available' : 'Not Available'}
+HTTPS: ${location.protocol === 'https:' ? 'Yes' : 'No (localhost is OK)'}
+  `;
+  alert(info);
+}
+
+function showError(message) {
+  document.getElementById('boardDisplay').innerHTML = `
+    <div style="text-align: center; color: #e74a3b; padding: 40px;">
+      <h3>⚠️ Error</h3>
+      <p>${message}</p>
+      <button onclick="location.reload()" style="background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 5px; margin-top: 15px; cursor: pointer;">
+        🔄 Refresh Page
+      </button>
+    </div>
+  `;
+}
+
+function showNotesTab(tabName) {
+  // Hide all tabs
+  document.querySelectorAll('.notes-tab').forEach(tab => tab.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  
+  // Show selected tab
+  document.getElementById(tabName + '-tab').classList.add('active');
+  event.target.classList.add('active');
+}
+
+function clearBoard() {
+  if (confirm('Clear all content?')) {
+    transcript = '';
+    fullContent = '';
+    document.getElementById('notesContent').innerHTML = `
+      <div style="text-align: center; color: #999; padding: 40px;">
+        <h3>🎤 Click "Start Recording" to begin</h3>
+        <p>Board cleared. Ready for new content.</p>
+      </div>
+    `;
+  }
+}
+
+async function saveHistory() {
+  if (!fullContent) return;
+  try {
+    await fetch('/api/save-history', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email: user.email, content: fullContent})
+    });
+  } catch (err) {
+    console.error('History save error:', err);
+  }
+}
+
+function saveDoc() {
+  if (!fullContent) {
+    alert('Nothing to save. Start recording first.');
+    return;
+  }
+  document.getElementById('saveModal').classList.add('active');
+}
+
+async function confirmSave() {
+  const title = document.getElementById('docTitle').value;
+  if (!title) {
+    alert('Enter a title');
+    return;
+  }
+  try {
+    await fetch('/api/save-document', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email: user.email, title, content: fullContent})
+    });
+    alert('Saved!');
+    closeModal();
+    document.getElementById('docTitle').value = '';
+  } catch (err) {
+    alert('Save error');
+  }
+}
+
+function closeModal() {
+  document.getElementById('saveModal').classList.remove('active');
+}
+
+function downloadStudentNotes() {
+  if (!fullContent) {
+    alert('No content to download. Start recording first.');
+    return;
+  }
+  
+  const casualWords = removeCasualWords(fullContent);
+  const studentNotes = generateSimpleStudentNotes(casualWords.clean);
+  
+  // Create downloadable HTML with styling
+  const htmlContent = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>AI Generated Student Notes</title>
+      <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.6; }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 3px solid #3498db; padding-bottom: 10px; }
+        h2 { color: #34495e; margin-top: 25px; margin-bottom: 15px; }
+        ul { margin: 10px 0; padding-left: 25px; }
+        li { margin: 8px 0; }
+        .simple-notes { background: #f8f9fa; padding: 25px; border-radius: 10px; }
+        .footer { margin-top: 30px; text-align: center; color: #666; font-size: 0.9em; border-top: 1px solid #ddd; padding-top: 15px; }
+      </style>
+    </head>
+    <body>
+      <h1>📚 Student Notes</h1>
+      <p><strong>Date:</strong> ${new Date().toLocaleDateString()} | <strong>Subject:</strong> Lecture Notes</p>
+      ${studentNotes}
+      <div class="footer">
+        <p>AI Digital Board - Smart Learning Notes</p>
+      </div>
+    </body>
+    </html>
+  `;
+  
+  // Download as HTML file
+  const blob = new Blob([htmlContent], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `student-notes-${new Date().toISOString().slice(0, 10)}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  alert('📚 Simple Student Notes downloaded!');
+}
+
+function showSection(section, el) {
+  document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+  (el || event.target).closest('.menu-item').classList.add('active');
+  document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(section + '-section').classList.add('active');
+  const titles = {
+    'board': 'AI-Powered Smart Board',
+    'history': 'History',
+    'documents': 'Documents'
+  };
+  document.getElementById('sectionTitle').textContent = titles[section];
+}
+
+function changeTheme(theme) {
+  document.body.className = 'theme-' + theme;
+  localStorage.setItem('theme', theme);
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function logout() {
+  if (confirm('Logout?')) {
+    localStorage.clear();
+    window.location.href = 'login.html';
+  }
+}
+
+// Initialize
+const theme = localStorage.getItem('theme') || 'purple';
+document.body.className = 'theme-' + theme;
+
+// Smart Stylus functionality
+let drawingMode = false;
+let canvas = null;
+let ctx = null;
+
+function toggleDrawingMode() {
+  drawingMode = !drawingMode;
+  
+  if (drawingMode) {
+    // Create canvas overlay
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.style.position = 'absolute';
+      canvas.style.top = '0';
+      canvas.style.left = '0';
+      canvas.style.zIndex = '10';
+      canvas.style.cursor = 'crosshair';
+      canvas.width = document.getElementById('boardDisplay').offsetWidth;
+      canvas.height = document.getElementById('boardDisplay').offsetHeight;
+      document.getElementById('boardDisplay').style.position = 'relative';
+      document.getElementById('boardDisplay').appendChild(canvas);
+      ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#4e73df';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      
+      let drawing = false;
+      canvas.onmousedown = (e) => { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };
+      canvas.onmousemove = (e) => { if (drawing) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); } };
+      canvas.onmouseup = () => drawing = false;
+    }
+    canvas.style.display = 'block';
+    alert('✏️ Drawing mode ON! Click and drag to draw.');
+  } else {
+    if (canvas) canvas.style.display = 'none';
+    alert('✏️ Drawing mode OFF');
+  }
+}
+
+// Voice Commands functionality
+function showVoiceCommands() {
+  const commands = `
+🎙️ VOICE COMMANDS FOR DIAGRAMS
+
+📊 Available Commands:
+• "draw circle" - Creates a circle diagram
+• "draw square" - Creates a square diagram
+• "draw arrow" - Creates an arrow
+• "draw line" - Creates a line
+• "clear drawing" - Clears all drawings
+
+💡 How to use:
+1. Click "Start Recording"
+2. Say the command clearly
+3. Diagram appears automatically
+
+⚠️ Note: Voice commands work during recording
+  `;
+  alert(commands);
+}
+
+// Initialize speech recognition on load
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('🎓 AI Digital Board loaded');
+  initSpeechRecognition();
+  initSwipeGesture();
+});
+
+console.log('✅ Speech recognition system ready');
+</script>
+
+</body>
+</html>

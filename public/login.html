@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Login - AI Digital Board</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #6B7FE3 0%, #8B6FD4 100%);
+    font-family: 'Segoe UI', sans-serif;
+  }
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  h2 { font-size: 2rem; font-weight: 800; color: #1a1a2e; margin-bottom: 0.4rem; }
+  .subtitle { color: #888; font-size: 0.95rem; margin-bottom: 1.8rem; }
+  label { display: block; font-weight: 600; color: #333; margin-bottom: 0.4rem; font-size: 0.95rem; }
+  .role-select { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+  .role-btn {
+    flex: 1;
+    padding: 1rem;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    background: white;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #555;
+    transition: all 0.2s;
+  }
+  .role-btn.active {
+    border-color: #5B6FD4;
+    background: #f0f2ff;
+    color: #5B6FD4;
+  }
+  .role-btn:hover { border-color: #5B6FD4; }
+  input[type="email"], input[type="password"] {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: none;
+    background: #f0f2ff;
+    border-radius: 10px;
+    font-size: 1rem;
+    margin-bottom: 1.2rem;
+    color: #333;
+    outline: none;
+  }
+  input:focus { box-shadow: 0 0 0 2px #5B6FD4; }
+  .section-label { margin-bottom: 0.5rem; }
+  .btn-signin {
+    width: 100%;
+    padding: 1rem;
+    background: #5B6FD4;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 1.2rem;
+    transition: background 0.2s;
+  }
+  .btn-signin:hover { background: #4a5bc4; }
+  .footer-text { text-align: center; color: #888; font-size: 0.9rem; }
+  .footer-text a { color: #5B6FD4; font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>Welcome Back!</h2>
+  <p class="subtitle">Sign in to continue to your digital board</p>
+
+  <label class="section-label">Select Role</label>
+  <div class="role-select">
+    <button class="role-btn active" onclick="selectRole(this)">🏫 Teacher</button>
+    <button class="role-btn" onclick="selectRole(this)">🎓 Student</button>
+  </div>
+
+  <label for="email">Email Address</label>
+  <input type="email" id="email" placeholder="Enter your email" value="varshu20042@gmail.com"/>
+
+  <label for="password">Password</label>
+  <input type="password" id="password" placeholder="Enter your password" value="password123"/>
+
+  <button class="btn-signin" onclick="doLogin()">Sign In</button>
+
+  <p class="footer-text">Don't have an account? <a href="register.html">Create Account</a></p>
+</div>
+
+<script>
+function selectRole(btn) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value.trim();
+  if (!email || !password) { alert('Please enter email and password'); return; }
+  const registered = JSON.parse(localStorage.getItem('registeredUser') || '{}');
+  const name = (registered.email === email && registered.password === password)
+    ? registered.name
+    : email.split('@')[0];
+  const role = document.querySelector('.role-btn.active').textContent.trim();
+  localStorage.setItem('loggedInUser', JSON.stringify({ name, email, role }));
+  window.location.href = 'smartboard.html';
+}
+</script>
+</body>
+</html>

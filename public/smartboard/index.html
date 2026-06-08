@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Smart Board — Voice Classroom Assistant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <span class="logo">🎓</span>
+    <div>
+      <div class="app-title">AI Smart Board</div>
+      <div class="app-sub">Voice Classroom Assistant · SSC · Inter · BTech · Degree</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-badge" id="statusBadge">
+      <span class="status-dot"></span>
+      <span id="statusText">Ready</span>
+    </div>
+    <div class="subject-tag" id="subjectTag">📚 General</div>
+  </div>
+</header>
+
+<div class="app-layout">
+
+  <!-- LEFT PANEL -->
+  <aside class="left-panel">
+
+    <div class="panel-card">
+      <div class="panel-title">🎤 Voice Control</div>
+      <button class="mic-btn" id="micBtn" onclick="toggleListening()">
+        <span id="micIcon">🎤</span>
+        <span id="micBtnText">Start Listening</span>
+      </button>
+      <div class="voice-display" id="voiceDisplay">
+        <span class="voice-placeholder">Say a command to begin…</span>
+      </div>
+      <div class="text-input-row">
+        <input type="text" id="textInput" class="text-input" placeholder="Type a command…" onkeydown="if(event.key==='Enter')submitText()">
+        <button class="generate-btn" onclick="submitText()">⚡</button>
+      </div>
+      <div class="tts-row">
+        <label class="tts-label">
+          <input type="checkbox" id="ttsToggle" checked> 🔊 Voice Reply
+        </label>
+        <select id="langSelect" class="lang-select" onchange="updateLang()">
+          <option value="en-US">🇺🇸 English</option>
+          <option value="hi-IN">🇮🇳 Hindi</option>
+          <option value="te-IN">🇮🇳 Telugu</option>
+          <option value="ta-IN">🇮🇳 Tamil</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">⚡ Quick Commands</div>
+      <div class="quick-grid">
+        <button class="quick-btn" onclick="runCommand('explain newtons laws')">Newton's Laws</button>
+        <button class="quick-btn" onclick="runCommand('explain ohms law')">Ohm's Law</button>
+        <button class="quick-btn" onclick="runCommand('explain photosynthesis')">Photosynthesis</button>
+        <button class="quick-btn" onclick="runCommand('explain oop concepts')">OOP Concepts</button>
+        <button class="quick-btn" onclick="runCommand('solve quadratic equation')">Quadratic Eq.</button>
+        <button class="quick-btn" onclick="runCommand('explain indian constitution')">Constitution</button>
+        <button class="quick-btn" onclick="runCommand('write java program for loop')">Java For Loop</button>
+        <button class="quick-btn" onclick="runCommand('write python fibonacci')">Python Fibonacci</button>
+        <button class="quick-btn" onclick="runCommand('important questions for ssc')">SSC Questions</button>
+        <button class="quick-btn" onclick="runCommand('draw human heart')">Draw Heart</button>
+        <button class="quick-btn" onclick="runCommand('draw water cycle')">Water Cycle</button>
+        <button class="quick-btn" onclick="runCommand('explain database normalization')">DB Normalization</button>
+        <button class="quick-btn" onclick="runCommand('give definition of artificial intelligence')">Define AI</button>
+        <button class="quick-btn" onclick="runCommand('explain chemical reaction')">Chemical Reaction</button>
+        <button class="quick-btn" onclick="runCommand('write notes on photosynthesis')">Notes: Photosynthesis</button>
+        <button class="quick-btn" onclick="runCommand('explain gravity')">Gravity</button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">🛠 Board Controls</div>
+      <div class="ctrl-grid">
+        <button class="ctrl-btn danger" onclick="clearBoard()">🧹 Clear</button>
+        <button class="ctrl-btn" onclick="undoLast()">↩️ Undo</button>
+        <button class="ctrl-btn success" onclick="saveBoard()">💾 Save Notes</button>
+        <button class="ctrl-btn" onclick="saveCanvas()">🖼 Save Drawing</button>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- CENTER BOARD -->
+  <main class="board-area">
+    <div class="board-tabs">
+      <button class="tab active" id="tab-notes"  onclick="switchTab('notes')">📝 Notes Board</button>
+      <button class="tab"        id="tab-canvas" onclick="switchTab('canvas')">🎨 Drawing Board</button>
+      <button class="tab"        id="tab-code"   onclick="switchTab('code')">💻 Code Board</button>
+    </div>
+
+    <!-- NOTES BOARD -->
+    <div class="board-panel active" id="panel-notes">
+      <div class="board-inner" id="notesBoard">
+        <div class="board-welcome" id="boardWelcome">
+          <div style="font-size:3rem;margin-bottom:12px;">🎓</div>
+          <h2>AI Smart Board Ready</h2>
+          <p>Click <strong>Start Listening</strong> or use a Quick Command</p>
+          <div class="cmd-examples">
+            <span>💬 "Explain Newton's laws"</span>
+            <span>💬 "Solve 2x + 5 = 15"</span>
+            <span>💬 "Write notes on photosynthesis"</span>
+            <span>💬 "Draw human heart"</span>
+            <span>💬 "Write Java program for loop"</span>
+            <span>💬 "Important questions for BTech"</span>
+            <span>💬 "Clear board"</span>
+            <span>💬 "Give definition of AI"</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAWING BOARD -->
+    <div class="board-panel" id="panel-canvas">
+      <div class="canvas-toolbar">
+        <div class="draw-tools">
+          <button class="dtool active" id="dt-pen"    onclick="setDrawTool('pen',this)">✏️ Pen</button>
+          <button class="dtool"        id="dt-line"   onclick="setDrawTool('line',this)">╱ Line</button>
+          <button class="dtool"        id="dt-rect"   onclick="setDrawTool('rect',this)">▭ Rect</button>
+          <button class="dtool"        id="dt-circle" onclick="setDrawTool('circle',this)">○ Circle</button>
+          <button class="dtool"        id="dt-eraser" onclick="setDrawTool('eraser',this)">🧹 Erase</button>
+        </div>
+        <div class="draw-colors">
+          <button class="dcolor active" style="background:#6366f1" onclick="setDrawColor('#6366f1',this)"></button>
+          <button class="dcolor" style="background:#ef4444" onclick="setDrawColor('#ef4444',this)"></button>
+          <button class="dcolor" style="background:#10b981" onclick="setDrawColor('#10b981',this)"></button>
+          <button class="dcolor" style="background:#f59e0b" onclick="setDrawColor('#f59e0b',this)"></button>
+          <button class="dcolor" style="background:#0f172a" onclick="setDrawColor('#0f172a',this)"></button>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <span style="font-size:.72rem;color:#64748b;">Size</span>
+          <input type="range" id="drawSize" min="1" max="30" value="3" style="width:65px;" oninput="updateDrawSize(this.value)">
+          <span id="drawSizeVal" style="font-size:.72rem;color:#64748b;width:16px;">3</span>
+        </div>
+        <button class="dtool" onclick="clearCanvas()">🗑 Clear</button>
+        <button class="dtool" onclick="undoCanvas()">↩ Undo</button>
+      </div>
+      <canvas id="drawCanvas"></canvas>
+      <div class="canvas-hint">Say <strong>"draw a circle"</strong> / <strong>"draw human heart"</strong> / <strong>"draw water cycle"</strong> to auto-draw · Or draw manually</div>
+    </div>
+
+    <!-- CODE BOARD -->
+    <div class="board-panel" id="panel-code">
+      <div class="code-header">
+        <span id="codeLangLabel">💻 Code</span>
+        <div style="display:flex;gap:6px;margin-left:auto;">
+          <button class="dtool" onclick="copyCode()">📋 Copy</button>
+          <button class="dtool" onclick="clearCode()">🗑 Clear</button>
+        </div>
+      </div>
+      <pre class="code-display"><code id="codeContent">// Code will appear here when you say:
+// "Write Java program for loop"
+// "Write Python program for fibonacci"
+// "Write C program for factorial"
+// "Write SQL query for select"
+// "Explain OOP with code example"</code></pre>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel">
+    <div class="panel-card" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+      <div class="panel-title">
+        🧠 AI Responses
+        <span id="responseCount" style="font-size:.65rem;color:#94a3b8;font-weight:400;">0</span>
+      </div>
+      <div class="response-feed" id="responseFeed">
+        <div class="response-placeholder">AI responses will appear here…</div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">📢 Exam Mode</div>
+      <div class="exam-grid">
+        <button class="exam-btn" onclick="runCommand('important questions for ssc')">SSC</button>
+        <button class="exam-btn" onclick="runCommand('important questions for intermediate')">Inter</button>
+        <button class="exam-btn" onclick="runCommand('important questions for btech java')">BTech Java</button>
+        <button class="exam-btn" onclick="runCommand('important questions for btech dbms')">BTech DBMS</button>
+        <button class="exam-btn" onclick="runCommand('important questions for degree maths')">Degree Maths</button>
+        <button class="exam-btn" onclick="runCommand('important questions for competitive exam')">Competitive</button>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>

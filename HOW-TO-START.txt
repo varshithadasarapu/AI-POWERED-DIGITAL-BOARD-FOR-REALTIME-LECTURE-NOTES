@@ -1,0 +1,143 @@
+╔════════════════════════════════════════════════════════════════╗
+║                                                                ║
+║          🔴 CONNECTION ERROR? SERVER NOT RUNNING!              ║
+║                                                                ║
+║                    👇 DO THIS NOW 👇                           ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝
+
+
+┌────────────────────────────────────────────────────────────────┐
+│  STEP 1: DOUBLE-CLICK THIS FILE                                │
+│  📁 START-SERVER.bat                                           │
+│                                                                │
+│  A black window will open - KEEP IT OPEN!                     │
+└────────────────────────────────────────────────────────────────┘
+
+                            ⬇️
+
+┌────────────────────────────────────────────────────────────────┐
+│  STEP 2: WAIT FOR THIS MESSAGE                                 │
+│                                                                │
+│  ========================================                      │
+│    AI DIGITAL BOARD SERVER RUNNING                            │
+│    URL: http://localhost:5000                                 │
+│  ========================================                      │
+│                                                                │
+│  ✅ If you see this = Server is running!                      │
+└────────────────────────────────────────────────────────────────┘
+
+                            ⬇️
+
+┌────────────────────────────────────────────────────────────────┐
+│  STEP 3: OPEN CHROME BROWSER                                   │
+│                                                                │
+│  Type in address bar:                                          │
+│  http://localhost:5000                                         │
+│                                                                │
+│  Press Enter                                                   │
+└────────────────────────────────────────────────────────────────┘
+
+                            ⬇️
+
+┌────────────────────────────────────────────────────────────────┐
+│  STEP 4: YOU SHOULD SEE                                        │
+│                                                                │
+│  🎓 AI Digital Board                                           │
+│  Transform your lectures with AI...                            │
+│                                                                │
+│  [Sign In]  [Get Started Free]                                 │
+│                                                                │
+│  ✅ If you see this = SUCCESS!                                │
+└────────────────────────────────────────────────────────────────┘
+
+                            ⬇️
+
+┌────────────────────────────────────────────────────────────────┐
+│  STEP 5: REGISTER & LOGIN                                      │
+│                                                                │
+│  1. Click "Get Started Free"                                   │
+│  2. Fill in: Name, Email, Password, Role                       │
+│  3. Click "Create Account"                                     │
+│  4. Login with same details                                    │
+│  5. Start using!                                               │
+└────────────────────────────────────────────────────────────────┘
+
+
+╔════════════════════════════════════════════════════════════════╗
+║                                                                ║
+║                    ⚠️ IMPORTANT RULES ⚠️                       ║
+║                                                                ║
+║  1. KEEP THE BLACK WINDOW OPEN                                 ║
+║     (If you close it, server stops)                            ║
+║                                                                ║
+║  2. USE CHROME OR EDGE BROWSER                                 ║
+║     (Firefox/Safari don't work)                                ║
+║                                                                ║
+║  3. TYPE EXACTLY: http://localhost:5000                        ║
+║     (Don't forget the http://)                                 ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝
+
+
+╔════════════════════════════════════════════════════════════════╗
+║                                                                ║
+║                  🐛 TROUBLESHOOTING                            ║
+║                                                                ║
+║  Problem: "npm is not recognized"                              ║
+║  Solution: Install Node.js from https://nodejs.org/            ║
+║                                                                ║
+║  Problem: Black window closes immediately                      ║
+║  Solution: Use START-SERVER.bat file                           ║
+║                                                                ║
+║  Problem: "Port 5000 in use"                                   ║
+║  Solution: Close other programs or change port in server.js    ║
+║                                                                ║
+║  Problem: Still connection error                               ║
+║  Solution: Check terminal shows "SERVER RUNNING"               ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝
+
+
+╔════════════════════════════════════════════════════════════════╗
+║                                                                ║
+║              📝 ALTERNATIVE METHOD (VS Code)                   ║
+║                                                                ║
+║  1. Open VS Code                                               ║
+║  2. Click Terminal → New Terminal                              ║
+║  3. Type: npm install                                          ║
+║  4. Press Enter, wait                                          ║
+║  5. Type: npm start                                            ║
+║  6. Press Enter                                                ║
+║  7. See "SERVER RUNNING" message                               ║
+║  8. Open browser to http://localhost:5000                      ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝
+
+
+╔════════════════════════════════════════════════════════════════╗
+║                                                                ║
+║                  ✅ QUICK CHECK                                ║
+║                                                                ║
+║  Is server running?                                            ║
+║  Look for: "SERVER RUNNING" in terminal                        ║
+║                                                                ║
+║  YES = You can use the app ✅                                  ║
+║  NO  = Run: npm start ❌                                       ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝
+
+
+═══════════════════════════════════════════════════════════════════
+
+                    🎉 THAT'S IT! 🎉
+
+         Once server is running, connection error is GONE!
+
+═══════════════════════════════════════════════════════════════════
+
+
+Need more help? Read these files:
+📄 FIX-CONNECTION-ERROR.md - Detailed fix guide
+📄 SETUP_GUIDE.md - Complete setup
+📄 START_HERE.md - Quick start

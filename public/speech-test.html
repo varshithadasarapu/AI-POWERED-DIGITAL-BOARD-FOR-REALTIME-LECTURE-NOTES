@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Digital Board - Speech Recognition</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .speech-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .speech-controls {
+      text-align: center;
+      margin-bottom: 30px;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 15px;
+      color: white;
+    }
+    .record-btn {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 18px;
+      border-radius: 50px;
+      cursor: pointer;
+      margin: 10px;
+      transition: all 0.3s;
+    }
+    .record-btn:hover {
+      transform: scale(1.05);
+    }
+    .record-btn.recording {
+      background: #dc3545;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    .status-display {
+      background: #f8f9fa;
+      border: 2px solid #dee2e6;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 20px 0;
+      min-height: 100px;
+    }
+    .speech-output {
+      background: white;
+      border: 2px solid #007bff;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 20px 0;
+      min-height: 200px;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .interim-text {
+      color: #6c757d;
+      font-style: italic;
+    }
+    .final-text {
+      color: #212529;
+      font-weight: 500;
+    }
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    .control-btn {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .control-btn:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+<div class="speech-container">
+  <div class="speech-controls">
+    <h1>🎓 AI Digital Board - Speech Recognition</h1>
+    <p>Click the microphone button and start speaking. Your speech will be converted to clean notes automatically.</p>
+    
+    <button id="recordBtn" class="record-btn" onclick="toggleRecording()">
+      🎤 Start Recording
+    </button>
+    
+    <div class="controls-row">
+      <select id="languageSelect" class="control-btn">
+        <option value="en-US">🇺🇸 English (US)</option>
+        <option value="en-GB">🇬🇧 English (UK)</option>
+        <option value="es-ES">🇪🇸 Spanish</option>
+        <option value="fr-FR">🇫🇷 French</option>
+        <option value="de-DE">🇩🇪 German</option>
+        <option value="hi-IN">🇮🇳 Hindi</option>
+      </select>
+      <button class="control-btn" onclick="clearOutput()">🗑️ Clear</button>
+      <button class="control-btn" onclick="saveNotes()">💾 Save</button>
+      <button class="control-btn" onclick="processNotes()">✨ Clean Notes</button>
+    </div>
+  </div>
+
+  <div class="status-display" id="statusDisplay">
+    <strong>Status:</strong> Ready to record. Click the microphone button to start.
+  </div>
+
+  <div class="speech-output" id="speechOutput">
+    <div style="text-align: center; color: #6c757d; padding: 40px;">
+      Your speech will appear here in real-time...
+    </div>
+  </div>
+
+  <div class="speech-output" id="cleanedOutput" style="display: none;">
+    <h3>🧠 AI Cleaned Notes:</h3>
+    <div id="cleanedText"></div>
+  </div>
+</div>
+
+<script>
+let recognition = null;
+let isRecording = false;
+let finalTranscript = '';
+let interimTranscript = '';
+
+// Initialize Speech Recognition
+function initSpeechRecognition() {
+  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    
+    // Basic settings for reliable recognition
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = document.getElementById('languageSelect').value;
+    
+    recognition.onstart = function() {
+      console.log('Speech recognition started');
+      updateStatus('🎤 Listening... Speak now!', 'success');
+      document.getElementById('recordBtn').classList.add('recording');
+      document.getElementById('recordBtn').textContent = '⏹️ Stop Recording';
+    };
+    
+    recognition.onresult = function(event) {
+      console.log('Speech recognition result:', event);
+      
+      interimTranscript = '';
+      
+      // Process all results
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        
+        if (event.results[i].isFinal) {
+          finalTranscript += transcript + ' ';
+          console.log('Final transcript:', transcript);
+        } else {
+          interimTranscript += transcript;
+          console.log('Interim transcript:', transcript);
+        }
+      }
+      
+      // Update display immediately
+      updateSpeechDisplay();
+    };
+    
+    recognition.onerror = function(event) {
+      console.error('Speech recognition error:', event.error);
+      let errorMsg = 'Error: ' + event.error;
+      
+      switch(event.error) {
+        case 'no-speech':
+          errorMsg = '⚠️ No speech detected. Please speak louder.';
+          break;
+        case 'audio-capture':
+          errorMsg = '❌ Microphone not found. Please check your microphone.';
+          break;
+        case 'not-allowed':
+          errorMsg = '🚫 Microphone permission denied. Please allow microphone access.';
+          break;
+        case 'network':
+          errorMsg = '🌐 Network error. Please check your internet connection.';
+          break;
+      }
+      
+      updateStatus(errorMsg, 'error');
+      
+      // Don't stop recording for minor errors
+      if (event.error !== 'no-speech') {
+        stopRecording();
+      }
+    };
+    
+    recognition.onend = function() {
+      console.log('Speech recognition ended');
+      
+      if (isRecording) {
+        // Automatically restart if we're still supposed to be recording
+        setTimeout(() => {
+          try {
+            recognition.start();
+          } catch (err) {
+            console.error('Failed to restart recognition:', err);
+            updateStatus('❌ Failed to restart. Click Start Recording again.', 'error');
+            stopRecording();
+          }
+        }, 100);
+      }
+    };
+    
+    updateStatus('✅ Speech recognition ready! Click Start Recording to begin.', 'ready');
+    return true;
+  } else {
+    updateStatus('❌ Speech recognition not supported. Please use Chrome, Edge, or Safari.', 'error');
+    return false;
+  }
+}
+
+function toggleRecording() {
+  if (!recognition) {
+    if (!initSpeechRecognition()) {
+      return;
+    }
+  }
+  
+  if (isRecording) {
+    stopRecording();
+  } else {
+    startRecording();
+  }
+}
+
+function startRecording() {
+  try {
+    // Update language
+    recognition.lang = document.getElementById('languageSelect').value;
+    
+    // Clear previous content
+    finalTranscript = '';
+    interimTranscript = '';
+    updateSpeechDisplay();
+    
+    // Start recognition
+    recognition.start();
+    isRecording = true;
+    
+    updateStatus('🎤 Starting... Please wait a moment then speak.', 'starting');
+    
+  } catch (err) {
+    console.error('Failed to start recording:', err);
+    updateStatus('❌ Failed to start: ' + err.message, 'error');
+  }
+}
+
+function stopRecording() {
+  if (recognition) {
+    recognition.stop();
+  }
+  isRecording = false;
+  
+  document.getElementById('recordBtn').classList.remove('recording');
+  document.getElementById('recordBtn').textContent = '🎤 Start Recording';
+  
+  updateStatus('⏹️ Recording stopped. Click Start Recording to record again.', 'stopped');
+}
+
+function updateSpeechDisplay() {
+  const output = document.getElementById('speechOutput');
+  
+  let html = '';
+  
+  if (finalTranscript) {
+    html += '<div class="final-text"><strong>Recorded Speech:</strong><br>' + finalTranscript + '</div>';
+  }
+  
+  if (interimTranscript) {
+    html += '<div class="interim-text"><strong>Currently Speaking:</strong><br>' + interimTranscript + '</div>';
+  }
+  
+  if (!finalTranscript && !interimTranscript) {
+    html = '<div style="text-align: center; color: #6c757d; padding: 40px;">Your speech will appear here in real-time...</div>';
+  }
+  
+  output.innerHTML = html;
+}
+
+function updateStatus(message, type) {
+  const statusDisplay = document.getElementById('statusDisplay');
+  statusDisplay.innerHTML = '<strong>Status:</strong> ' + message;
+  
+  // Update styling based on type
+  statusDisplay.className = 'status-display';
+  if (type === 'success' || type === 'ready') {
+    statusDisplay.style.borderColor = '#28a745';
+    statusDisplay.style.backgroundColor = '#d4edda';
+  } else if (type === 'error') {
+    statusDisplay.style.borderColor = '#dc3545';
+    statusDisplay.style.backgroundColor = '#f8d7da';
+  } else if (type === 'starting') {
+    statusDisplay.style.borderColor = '#ffc107';
+    statusDisplay.style.backgroundColor = '#fff3cd';
+  } else {
+    statusDisplay.style.borderColor = '#dee2e6';
+    statusDisplay.style.backgroundColor = '#f8f9fa';
+  }
+}
+
+function clearOutput() {
+  finalTranscript = '';
+  interimTranscript = '';
+  updateSpeechDisplay();
+  document.getElementById('cleanedOutput').style.display = 'none';
+  updateStatus('🗑️ Output cleared. Ready for new recording.', 'ready');
+}
+
+async function processNotes() {
+  if (!finalTranscript.trim()) {
+    alert('No speech to process. Please record some speech first.');
+    return;
+  }
+  
+  try {
+    updateStatus('🧠 Processing speech with AI...', 'starting');
+    
+    const response = await fetch('/api/process-text', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        text: finalTranscript
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (data.success) {
+      document.getElementById('cleanedText').innerHTML = data.formattedHTML;
+      document.getElementById('cleanedOutput').style.display = 'block';
+      updateStatus('✨ Notes processed and cleaned successfully!', 'success');
+    } else {
+      updateStatus('❌ Failed to process notes.', 'error');
+    }
+  } catch (err) {
+    console.error('Error processing notes:', err);
+    updateStatus('❌ Error processing notes: ' + err.message, 'error');
+  }
+}
+
+function saveNotes() {
+  if (!finalTranscript.trim()) {
+    alert('No speech to save. Please record some speech first.');
+    return;
+  }
+  
+  const title = prompt('Enter a title for your notes:');
+  if (title) {
+    // Simple save to localStorage for demo
+    const notes = {
+      title: title,
+      content: finalTranscript,
+      date: new Date().toISOString()
+    };
+    
+    let savedNotes = JSON.parse(localStorage.getItem('aiDigitalBoardNotes') || '[]');
+    savedNotes.push(notes);
+    localStorage.setItem('aiDigitalBoardNotes', JSON.stringify(savedNotes));
+    
+    updateStatus('💾 Notes saved successfully!', 'success');
+  }
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('Page loaded, initializing speech recognition...');
+  initSpeechRecognition();
+});
+
+// Update language when changed
+document.getElementById('languageSelect').addEventListener('change', function() {
+  if (recognition) {
+    recognition.lang = this.value;
+    updateStatus('🌐 Language changed to: ' + this.options[this.selectedIndex].text, 'ready');
+  }
+});
+
+console.log('Speech recognition script loaded');
+</script>
+
+</body>
+</html>

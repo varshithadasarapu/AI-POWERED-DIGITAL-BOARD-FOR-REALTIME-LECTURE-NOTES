@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — AI Digital Board</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🎓</div>
+      <div>
+        <h3>AI Board</h3>
+        <p>Student</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-menu">
+      <div class="menu-section-label">Workspace</div>
+      <button class="menu-item active" onclick="showSection('notes', this)">
+        <span class="menu-icon">📝</span><span>Live Notes</span>
+      </button>
+      <button class="menu-item" onclick="showSection('documents', this)">
+        <span class="menu-icon">📁</span><span>Saved Notes</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" id="userAvatar">S</div>
+        <div>
+          <div class="sidebar-user-name" id="userName">Student</div>
+          <div class="sidebar-user-role">Student</div>
+        </div>
+      </div>
+      <button class="menu-item logout" style="margin-top:6px;" onclick="logout()">
+        <span class="menu-icon">🚪</span><span>Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main-content">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2 id="sectionTitle">Live Notes</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="recording-badge" id="liveBadge">
+          <span class="rec-dot"></span> Live
+        </div>
+        <div class="topbar-user">
+          <div class="user-avatar" id="topAvatar" style="width:26px;height:26px;font-size:.7rem;">S</div>
+          <span class="topbar-user-name" id="topName">Student</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-area">
+
+      <!-- ── NOTES SECTION ── -->
+      <div id="notes-section" class="content-section active">
+        <div class="section-header">
+          <h2>Teacher's Live Notes</h2>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="refreshNotes()">↻ Refresh</button>
+            <button class="tool-btn" id="drawBtn" onclick="toggleDrawingMode()">✏️ Smart Stylus</button>
+            <button class="btn btn-success btn-sm" onclick="downloadNotes()">📥 Download</button>
+          </div>
+        </div>
+
+        <!-- Smart Stylus Panel (hidden by default) -->
+        <div id="stylusPanel" style="display:none;margin-bottom:14px;">
+          <div class="stylus-wrap">
+            <div class="stylus-canvas-area">
+              <div class="stylus-toolbar">
+                <div class="stylus-tools">
+                  <button class="stool active" id="penTool" onclick="setTool('pen',this)">✏️ Pen</button>
+                  <button class="stool" id="eraserTool" onclick="setTool('eraser',this)">🧹 Eraser</button>
+                  <button class="stool" id="lineTool" onclick="setTool('line',this)">╱ Line</button>
+                </div>
+                <div class="stylus-colors">
+                  <button class="scolor active" style="background:#6366f1" onclick="setColor('#6366f1',this)"></button>
+                  <button class="scolor" style="background:#ef4444" onclick="setColor('#ef4444',this)"></button>
+                  <button class="scolor" style="background:#10b981" onclick="setColor('#10b981',this)"></button>
+                  <button class="scolor" style="background:#f59e0b" onclick="setColor('#f59e0b',this)"></button>
+                  <button class="scolor" style="background:#0f172a" onclick="setColor('#0f172a',this)"></button>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <label style="font-size:.75rem;color:var(--gray-500);">Size</label>
+                  <input type="range" id="brushSize" min="1" max="20" value="3" style="width:80px;" oninput="updateBrushSize(this.value)">
+                  <span id="brushSizeVal" style="font-size:.75rem;color:var(--gray-500);width:20px;">3</span>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="stool" onclick="clearCanvas()">🗑 Clear</button>
+                  <button class="stool" onclick="recognizeShape()">🔄 Re-Analyze</button>
+                  <button class="stool" onclick="closeStylusPanel()">✕ Close</button>
+                </div>
+              </div>
+              <canvas id="stylusCanvas"></canvas>
+              <div class="stylus-hint" id="stylusHint">Draw anything — circle, triangle, arrow, human, tree, house… Images suggest <strong>automatically</strong> when you lift the pen</div>
+            </div>
+            <div class="stylus-suggestions" id="stylusSuggestions">
+              <div class="suggestions-header">
+                <span>🖼 Image Suggestions</span>
+                <span id="suggestLabel" style="font-size:.72rem;color:var(--gray-500);">Draw to get suggestions</span>
+              </div>
+              <div class="suggestions-grid" id="suggestionsGrid">
+                <div class="suggest-empty">
+                  <div style="font-size:2rem;opacity:.3;">🎨</div>
+                  <p>Draw a shape or object on the canvas, then click <strong>Recognize</strong></p>
+                </div>
+              </div>
+              <div id="selectedImageArea" style="display:none;">
+                <div class="selected-img-header">✅ Selected Image — placed on notes</div>
+                <img id="selectedImg" style="width:100%;border-radius:8px;margin-top:8px;" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="student-notes-viewer" id="notesViewer">
+          <div class="board-placeholder">
+            <div class="board-placeholder-icon">📖</div>
+            <h3>Waiting for teacher to start</h3>
+            <p>Notes will appear here automatically when the lecture begins</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DOCUMENTS SECTION ── -->
+      <div id="documents-section" class="content-section">
+        <div class="section-header">
+          <h2>Saved Notes</h2>
+        </div>
+        <div class="documents-grid" id="documentsGrid">
+          <div class="empty-state" style="grid-column:1/-1">
+            <div class="empty-state-icon">📁</div>
+            <h3>No saved notes yet</h3>
+            <p>Download notes from the Live Notes tab to save them</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const user = {
+  email: localStorage.getItem('email') || 'student@example.com',
+  name:  localStorage.getItem('name')  || 'Student',
+  role:  'Student'
+};
+let currentNotes = '';
+const socket = io();
+
+document.getElementById('userName').textContent  = user.name;
+document.getElementById('userAvatar').textContent = user.name[0].toUpperCase();
+document.getElementById('topAvatar').textContent  = user.name[0].toUpperCase();
+document.getElementById('topName').textContent    = user.name;
+
+// Live updates from teacher
+socket.on('new-lecture-update', data => {
+  if (data.formattedHTML) {
+    currentNotes = data.content || '';
+    if (data.isFinal) {
+      // Teacher stopped — show clean notes with a "Lecture Ended" badge
+      document.getElementById('notesViewer').innerHTML =
+        data.formattedHTML +
+        '<div style="margin-top:14px;padding:10px 16px;background:#d1fae5;border-radius:8px;font-size:.8rem;font-weight:600;color:#065f46;">✅ Lecture ended · Notes finalised</div>';
+      document.getElementById('liveBadge').classList.remove('show');
+    } else {
+      document.getElementById('notesViewer').innerHTML = data.formattedHTML;
+      document.getElementById('liveBadge').classList.add('show');
+    }
+  }
+});
+
+function refreshNotes() {
+  alert('Live updates are automatic. Notes appear as the teacher speaks.');
+}
+
+function downloadNotes() {
+  if (!currentNotes) { alert('No notes available yet.'); return; }
+
+  // Build student-friendly full notes
+  const clean = filterCasual(currentNotes);
+  const data  = buildFullNotes(clean);
+  if (!data) { alert('Not enough content yet.'); return; }
+
+  const paragraphsHTML = data.paragraphs.map((p,i) => `
+    <div class="para-block">
+      <div class="para-num-badge">${i+1}</div>
+      <p>${p}</p>
+    </div>`).join('');
+
+  const studentHTML = data.studentParas.map(p => `
+    <div class="student-para">
+      <span class="student-para-icon">💡</span>
+      <p>${p}</p>
+    </div>`).join('');
+
+  const keyPtsHTML = data.keyPts.length
+    ? `<ul>${data.keyPts.map(k=>`<li>${k}</li>`).join('')}</ul>`
+    : '<p style="color:#94a3b8">No key points detected.</p>';
+
+  const html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<title>${data.topic} — Student Notes</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#f8fafc;color:#334155;line-height:1.7}
+  .page{max-width:860px;margin:40px auto;padding:20px}
+  .doc-header{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border-radius:14px;padding:32px 36px;margin-bottom:28px}
+  .doc-header h1{font-size:1.8rem;font-weight:800;margin-bottom:6px}
+  .doc-header .meta{font-size:.85rem;opacity:.8}
+  .section{background:#fff;border-radius:12px;padding:26px 30px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .section-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#6366f1;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .section-title::after{content:'';flex:1;height:1px;background:#e0e7ff}
+  .para-block{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start}
+  .para-num-badge{min-width:26px;height:26px;background:#e0e7ff;color:#4f46e5;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;margin-top:2px}
+  .para-block p{font-size:.925rem;color:#334155;line-height:1.8}
+  ul{list-style:none;padding:0}
+  li{padding:9px 14px;background:#f8fafc;border-left:3px solid #6366f1;border-radius:0 8px 8px 0;margin-bottom:7px;font-size:.875rem}
+  .student-section{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #bbf7d0;border-radius:12px;padding:26px 30px;margin-bottom:20px}
+  .student-section .section-title{color:#16a34a}
+  .student-section .section-title::after{background:#bbf7d0}
+  .student-para{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}
+  .student-para-icon{font-size:1.1rem;margin-top:1px}
+  .student-para p{font-size:.9rem;color:#166534;line-height:1.75}
+  .doc-footer{text-align:center;color:#94a3b8;font-size:.78rem;padding:20px 0;border-top:1px solid #e2e8f0;margin-top:10px}
+</style></head><body>
+<div class="page">
+  <div class="doc-header">
+    <h1>🎓 ${data.topic}</h1>
+    <div class="meta">Student Notes · ${new Date().toLocaleString()} · AI Digital Board</div>
+  </div>
+  <div class="section">
+    <div class="section-title">⭐ Key Points</div>
+    ${keyPtsHTML}
+  </div>
+  <div class="section">
+    <div class="section-title">📝 Full Lecture Content</div>
+    ${paragraphsHTML}
+  </div>
+  <div class="student-section">
+    <div class="section-title">💡 Easy Explanation (Student Friendly)</div>
+    <p style="font-size:.82rem;color:#166534;margin-bottom:16px;font-style:italic;">Same content in simple, easy-to-understand language:</p>
+    ${studentHTML}
+  </div>
+  <div class="doc-footer">AI Digital Board · Smart Classroom Notes · ${new Date().getFullYear()}</div>
+</div></body></html>`;
+
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], {type:'text/html'}));
+  a.download = `student-notes-${new Date().toISOString().slice(0,10)}.html`;
+  a.click();
+}
+
+// Shared helpers (same as teacher dashboard)
+function filterCasual(text) {
+  const fillers = ['\\bum+\\b','\\buh+\\b','\\ber+\\b','\\bah+\\b','\\bhmm+\\b','\\bhm+\\b',
+    'you know','i mean','sort of','kind of','i think','i guess',
+    '\\bwell\\b','\\bso\\b','\\bbasically\\b','\\bactually\\b','\\bokay\\b','\\bok\\b',
+    '\\byeah\\b','\\bright\\b','\\balright\\b','\\bliterally\\b'];
+  let t = text;
+  fillers.forEach(p => { t = t.replace(new RegExp(p, 'gi'), ' '); });
+  return t.replace(/\s{2,}/g,' ').replace(/\s+([,.!?])/g,'$1')
+          .replace(/(^|\. )([a-z])/g,(m,p1,p2)=>p1+p2.toUpperCase()).trim()
+          + (!/[.!?]$/.test(t.trim()) ? '.' : '');
+}
+function buildFullNotes(text) {
+  const sentences = text.split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>s.length > 5);
+  if (!sentences.length) return null;
+  const topic = detectTopic(sentences[0]);
+  const paragraphs = [];
+  for (let i = 0; i < sentences.length; i += 4) paragraphs.push(sentences.slice(i, i+4).join(' '));
+  const keyPts = sentences.filter(s => /important|key|remember|essential|must|note|critical|main|primary/i.test(s));
+  const studentParas = paragraphs.map(p => simplifyForStudent(p));
+  return { topic, paragraphs, keyPts, studentParas };
+}
+function detectTopic(s) {
+  const triggers = ['about','topic','discuss','today','learn','cover','explain','introduce','talk about'];
+  for (const t of triggers) {
+    if (s.toLowerCase().includes(t)) {
+      const after = s.toLowerCase().split(t)[1];
+      if (after) { const raw = after.trim().split(/[.,!?]/)[0].trim(); return raw.charAt(0).toUpperCase()+raw.slice(1); }
+    }
+  }
+  return s.split(' ').slice(0,6).join(' ');
+}
+function simplifyForStudent(p) {
+  return p.split(/(?<=[.!?])\s+/).filter(s=>s.trim()).map(s => {
+    let simple = s.replace(/\b(furthermore|moreover|consequently|nevertheless|notwithstanding|henceforth|aforementioned|thereof)\b/gi,'')
+                  .replace(/\b(in order to|with respect to|in the context of|it is worth noting that|it should be noted that)\b/gi,'')
+                  .replace(/\s{2,}/g,' ').trim();
+    if (simple && !/[.!?]$/.test(simple)) simple += '.';
+    return simple;
+  }).filter(s=>s.length>5).join(' ');
+}
+
+// ── SMART STYLUS ─────────────────────────────────
+let stylusActive = false;
+let sCanvas = null, sCtx = null;
+let sTool = 'pen', sColor = '#6366f1', sBrush = 3;
+let isDrawing = false, startX = 0, startY = 0;
+let snapshot = null;
+let autoRecognizeTimer = null;
+
+const wikiImages = {
+  circle:    ['Circle','Sphere','Circular_motion','Ellipse','Round'],
+  triangle:  ['Triangle','Pyramid','Equilateral_triangle','Right_triangle','Prism'],
+  rectangle: ['Rectangle','Square','Quadrilateral','Parallelogram','Cube'],
+  arrow:     ['Arrow','Direction','Navigation','Pointer','Flow_chart'],
+  star:      ['Star_polygon','Pentagram','Star_of_David','Asterisk','Star_cluster'],
+  heart:     ['Heart','Cardiac_anatomy','Love','Heart_symbol','Cardiology'],
+  line:      ['Line_graph','Linear_function','Straight_line','Axis','Graph'],
+  spiral:    ['Spiral','Helix','Golden_spiral','Fibonacci_spiral','Vortex'],
+  cross:     ['Cross','Plus_sign','Medical_cross','Christian_cross','Addition'],
+  human:     ['Human_body','Anatomy','Skeleton','Stick_figure','Human_figure'],
+  tree:      ['Tree','Decision_tree','Oak_tree','Binary_tree','Plant'],
+  house:     ['House','Architecture','Building','Home','Floor_plan'],
+  cloud:     ['Cloud','Cumulus','Cloud_computing','Weather','Nimbus'],
+  mountain:  ['Mountain','Peak','Hill','Landscape','Elevation'],
+  wave:      ['Wave','Sine_wave','Ocean_wave','Sound_wave','Frequency'],
+  unknown:   ['Diagram','Sketch','Drawing','Abstract','Shape']
+};
+
+function toggleDrawingMode() {
+  stylusActive = !stylusActive;
+  const panel = document.getElementById('stylusPanel');
+  const btn   = document.getElementById('drawBtn');
+  if (stylusActive) {
+    panel.style.display = 'block';
+    btn.style.background = 'var(--primary)';
+    btn.style.color = '#fff';
+    initStylusCanvas();
+  } else {
+    closeStylusPanel();
+  }
+}
+
+function closeStylusPanel() {
+  stylusActive = false;
+  document.getElementById('stylusPanel').style.display = 'none';
+  const btn = document.getElementById('drawBtn');
+  btn.style.background = '';
+  btn.style.color = '';
+}
+
+function initStylusCanvas() {
+  sCanvas = document.getElementById('stylusCanvas');
+  const area = sCanvas.parentElement;
+  sCanvas.width  = area.clientWidth || 600;
+  sCanvas.height = 340;
+  sCtx = sCanvas.getContext('2d');
+  sCtx.fillStyle = '#fff';
+  sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
+  sCtx.strokeStyle = sColor;
+  sCtx.lineWidth   = sBrush;
+  sCtx.lineCap     = 'round';
+  sCtx.lineJoin    = 'round';
+
+  const onDown = e => {
+    isDrawing = true; startX = e.offsetX; startY = e.offsetY;
+    clearTimeout(autoRecognizeTimer);
+    document.getElementById('suggestLabel').textContent = 'Drawing…';
+    if (sTool === 'pen' || sTool === 'eraser') { sCtx.beginPath(); sCtx.moveTo(startX, startY); }
+    if (sTool === 'line') snapshot = sCtx.getImageData(0, 0, sCanvas.width, sCanvas.height);
+  };
+  const onMove = e => {
+    if (!isDrawing) return;
+    if (sTool === 'pen') {
+      sCtx.strokeStyle = sColor; sCtx.lineWidth = sBrush;
+      sCtx.lineTo(e.offsetX, e.offsetY); sCtx.stroke();
+    } else if (sTool === 'eraser') {
+      sCtx.strokeStyle = '#fff'; sCtx.lineWidth = sBrush * 4;
+      sCtx.lineTo(e.offsetX, e.offsetY); sCtx.stroke();
+    } else if (sTool === 'line') {
+      sCtx.putImageData(snapshot, 0, 0);
+      sCtx.strokeStyle = sColor; sCtx.lineWidth = sBrush;
+      sCtx.beginPath(); sCtx.moveTo(startX, startY);
+      sCtx.lineTo(e.offsetX, e.offsetY); sCtx.stroke();
+    }
+  };
+  const onUp = () => {
+    if (!isDrawing) return;
+    isDrawing = false;
+    clearTimeout(autoRecognizeTimer);
+    autoRecognizeTimer = setTimeout(() => recognizeShape(), 1200);
+  };
+
+  sCanvas.onmousedown  = onDown;
+  sCanvas.onmousemove  = onMove;
+  sCanvas.onmouseup    = onUp;
+  sCanvas.onmouseleave = () => { isDrawing = false; };
+  sCanvas.ontouchstart = e => { e.preventDefault(); const t=e.touches[0],r=sCanvas.getBoundingClientRect(); onDown({offsetX:t.clientX-r.left,offsetY:t.clientY-r.top}); };
+  sCanvas.ontouchmove  = e => { e.preventDefault(); const t=e.touches[0],r=sCanvas.getBoundingClientRect(); onMove({offsetX:t.clientX-r.left,offsetY:t.clientY-r.top}); };
+  sCanvas.ontouchend   = () => onUp();
+}
+
+function setTool(tool, el) {
+  sTool = tool;
+  document.querySelectorAll('.stool').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+function setColor(color, el) {
+  sColor = color;
+  document.querySelectorAll('.scolor').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+function updateBrushSize(val) {
+  sBrush = parseInt(val);
+  document.getElementById('brushSizeVal').textContent = val;
+}
+function clearCanvas() {
+  if (!sCtx) return;
+  sCtx.fillStyle = '#fff';
+  sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
+  document.getElementById('suggestionsGrid').innerHTML = '<div class="suggest-empty"><div style="font-size:2rem;opacity:.3;">🎨</div><p>Draw a shape or object on the canvas, then click <strong>Recognize</strong></p></div>';
+  document.getElementById('suggestLabel').textContent = 'Draw to get suggestions';
+  document.getElementById('selectedImageArea').style.display = 'none';
+  document.getElementById('stylusHint').style.display = 'block';
+}
+
+function recognizeShape() {
+  if (!sCanvas) return;
+  document.getElementById('stylusHint').style.display = 'none';
+  document.getElementById('suggestLabel').textContent = 'Analyzing drawing…';
+  document.getElementById('suggestionsGrid').innerHTML = '<div class="suggest-loading"><div class="suggest-spinner"></div><p>Recognizing shape…</p></div>';
+  const shape = analyzeDrawing();
+  document.getElementById('suggestLabel').textContent = `Detected: ${shape.charAt(0).toUpperCase()+shape.slice(1)}`;
+  showImageSuggestions(shape);
+}
+
+function analyzeDrawing() {
+  const imgData = sCtx.getImageData(0, 0, sCanvas.width, sCanvas.height).data;
+  const w = sCanvas.width, h = sCanvas.height;
+  let minX=w, maxX=0, minY=h, maxY=0, pixelCount=0;
+  const points = [];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y*w+x)*4;
+      if (imgData[i]<240 || imgData[i+1]<240 || imgData[i+2]<240) {
+        pixelCount++;
+        if (x<minX) minX=x; if (x>maxX) maxX=x;
+        if (y<minY) minY=y; if (y>maxY) maxY=y;
+        if (Math.random()<0.02) points.push({x,y});
+      }
+    }
+  }
+  if (pixelCount < 100) return 'unknown';
+  const bw = maxX-minX, bh = maxY-minY;
+  const aspect = bw/(bh||1);
+  const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
+  const dists = points.map(p => Math.sqrt((p.x-cx)**2+(p.y-cy)**2));
+  const avgD = dists.reduce((a,b)=>a+b,0)/dists.length;
+  const stdD = Math.sqrt(dists.map(d=>(d-avgD)**2).reduce((a,b)=>a+b,0)/dists.length);
+  const circularity = stdD/(avgD||1);
+  const isHorizontal = bh<30 && bw>80;
+  const isDiagonal   = aspect>0.5 && aspect<2 && bw>60 && bh>60 && circularity>0.4;
+  const leftDensity  = points.filter(p=>p.x<cx).length;
+  const rightDensity = points.filter(p=>p.x>cx).length;
+  const densityRatio = Math.max(leftDensity,rightDensity)/(Math.min(leftDensity,rightDensity)||1);
+  const farPoints    = dists.filter(d=>d>avgD*1.3).length;
+  const starScore    = farPoints/(points.length||1);
+  if (circularity<0.25 && aspect>0.7 && aspect<1.4) return 'circle';
+  if (isHorizontal || (bw<30 && bh>80)) return 'line';
+  if (densityRatio>2.5 && (isHorizontal||isDiagonal)) return 'arrow';
+  if (starScore>0.45 && points.length>20) return 'star';
+  if (aspect>0.6 && aspect<1.6 && circularity>0.25 && circularity<0.5) return 'rectangle';
+  if (aspect<0.6 || aspect>1.8) return 'rectangle';
+  if (points.filter(p=>p.y<cy).length < points.filter(p=>p.y>cy).length*0.4) return 'triangle';
+  if (circularity>0.5) return 'spiral';
+  if (bw>w*0.5 && bh>h*0.5) return 'human';
+  if (bh>bw*1.5) return 'tree';
+  if (bw>bh*1.5) return 'wave';
+  return 'unknown';
+}
+
+function showImageSuggestions(shape) {
+  const terms = wikiImages[shape] || wikiImages.unknown;
+  const grid  = document.getElementById('suggestionsGrid');
+  grid.innerHTML = '<div class="suggest-loading"><div class="suggest-spinner"></div><p>Loading images…</p></div>';
+  const fetches = terms.slice(0,6).map(term =>
+    fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(term)}`)
+      .then(r=>r.json())
+      .then(d=>({ url: d.thumbnail?d.thumbnail.source:null, label: d.title||term, desc: d.description||'' }))
+      .catch(()=>({ url:null, label:term, desc:'' }))
+  );
+  Promise.all(fetches).then(results => {
+    const valid = results.filter(r=>r.url);
+    if (!valid.length) {
+      grid.innerHTML = [10,20,30,40,50,60].map((s,i)=>buildFallbackCard(shape,s,i)).join('');
+      return;
+    }
+    grid.innerHTML = valid.map(r=>buildWikiCard(r,shape)).join('');
+  });
+}
+
+function buildWikiCard(item, shape) {
+  const safeUrl   = item.url.replace(/'/g,'%27');
+  const safeLabel = item.label.replace(/['"/]/g,'');
+  return `<div class="suggest-card" onclick="selectImage('${safeUrl}','${safeLabel}','${shape}',this)">
+    <img src="${safeUrl}" alt="${safeLabel}" loading="lazy" onerror="this.parentElement.style.display='none'">
+    <div class="suggest-card-label">${safeLabel}</div>
+    <div class="suggest-card-overlay">✓ Use This</div>
+  </div>`;
+}
+
+function buildFallbackCard(shape, seed, idx) {
+  const url   = `https://picsum.photos/seed/${shape}${seed}/200/150`;
+  const label = `${shape} image ${idx+1}`;
+  return `<div class="suggest-card" onclick="selectImage('${url}','${label}','${shape}',this)">
+    <img src="${url}" alt="${label}" loading="lazy">
+    <div class="suggest-card-label">${label}</div>
+    <div class="suggest-card-overlay">✓ Use This</div>
+  </div>`;
+}
+
+function selectImage(url, label, shape, cardEl) {
+  document.querySelectorAll('.suggest-card').forEach(c=>c.classList.remove('selected'));
+  cardEl.classList.add('selected');
+  document.getElementById('notesViewer').insertAdjacentHTML('beforeend', `
+    <div class="board-image-block">
+      <div class="board-image-label">🖼️ Smart Stylus — ${shape.charAt(0).toUpperCase()+shape.slice(1)}: ${label}</div>
+      <img src="${url}" alt="${label}" style="max-width:300px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.12);margin-top:8px;display:block;">
+    </div>`);
+  document.getElementById('selectedImageArea').style.display = 'block';
+  document.getElementById('selectedImg').src = url;
+  document.getElementById('suggestLabel').textContent = `✅ "${label}" added to notes`;
+}
+
+function showSection(section, el) {
+  document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(section + '-section').classList.add('active');
+  const titles = { notes: 'Live Notes', documents: 'Saved Notes' };
+  document.getElementById('sectionTitle').textContent = titles[section] || section;
+}
+
+function logout() {
+  if (confirm('Sign out?')) { localStorage.clear(); window.location.href = 'login.html'; }
+}
+</script>
+</body>
+</html>

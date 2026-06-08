@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Digital Board</title>
+
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI', sans-serif;
+}
+
+body {
+  display:flex;
+  height:100vh;
+  background:#f4f6f9;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width:240px;
+  background:#0d1b3f;
+  color:white;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+
+.sidebar-top {
+  padding:20px;
+}
+
+.logo {
+  font-size:20px;
+  font-weight:bold;
+}
+
+.menu {
+  margin-top:30px;
+}
+
+.menu div {
+  padding:12px;
+  border-radius:8px;
+  margin-bottom:10px;
+  cursor:pointer;
+}
+
+.menu div.active,
+.menu div:hover {
+  background:#1f2d5a;
+}
+
+/* USER */
+.user {
+  padding:20px;
+  border-top:1px solid rgba(255,255,255,0.1);
+}
+
+/* MAIN */
+.main {
+  flex:1;
+  padding:20px;
+}
+
+/* HEADER */
+.header {
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+
+/* CONTROLS */
+.controls {
+  display:flex;
+  gap:10px;
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+
+button {
+  padding:10px 15px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.primary {
+  background:#5b7cfa;
+  color:white;
+}
+
+.recording {
+  background:red !important;
+}
+
+/* BOARD */
+.board {
+  background:white;
+  height:420px;
+  border-radius:15px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  color:#888;
+  font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+  <div class="sidebar-top">
+    <div class="logo">🎓 AI Board</div>
+
+    <div class="menu">
+      <div class="active">📋 Smart Board</div>
+      <div>🕘 History</div>
+      <div>📁 Documents</div>
+      <div>🧠 Topic Library</div>
+    </div>
+  </div>
+
+  <div class="user">
+    <div>👤 varshu</div>
+    <div style="font-size:12px; opacity:0.7;">Teacher</div>
+    <div style="margin-top:10px; color:#ff6b6b;">Logout</div>
+  </div>
+
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h2>Smart Board</h2>
+    <div>👤 varshu</div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <button id="recordBtn" class="primary" onclick="toggleRecording()">🎤 Start Recording</button>
+    <button onclick="clearBoard()">🧹 Clear</button>
+  </div>
+
+  <!-- BOARD -->
+  <div id="boardDisplay" class="board">
+    🎤 Click "Start Recording" to begin <br>
+    <span style="font-size:14px;">Allow microphone access</span>
+  </div>
+
+</div>
+
+<script>
+let recognition = null;
+let isRecording = false;
+
+/* INIT SPEECH */
+function initSpeech() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Use Chrome browser");
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onresult = (event) => {
+    let finalText = "";
+    let interimText = "";
+
+    for (let i = 0; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalText += transcript + " ";
+      } else {
+        interimText += transcript;
+      }
+    }
+
+    const boardDisplay = document.getElementById("boardDisplay");
+    boardDisplay.style.color = "#333";
+    boardDisplay.style.fontSize = "16px";
+    boardDisplay.style.textAlign = "left";
+    boardDisplay.style.padding = "20px";
+    boardDisplay.style.overflow = "auto";
+    boardDisplay.innerText = finalText + interimText;
+  };
+
+  recognition.onerror = (event) => {
+    console.error("Speech recognition error:", event.error);
+    
+    if (event.error === "audio-capture") {
+      alert("Mic not detected!");
+    } else if (event.error === "not-allowed") {
+      alert("Allow microphone permission!");
+    } else if (event.error === "no-speech") {
+      console.log("No speech detected");
+    }
+    
+    isRecording = false;
+    const btn = document.getElementById("recordBtn");
+    btn.innerText = "🎤 Start Recording";
+    btn.classList.remove("recording");
+  };
+
+  recognition.onend = () => {
+    if (isRecording) recognition.start();
+  };
+}
+
+/* TOGGLE */
+function toggleRecording() {
+  if (!recognition) initSpeech();
+
+  const btn = document.getElementById("recordBtn");
+
+  if (isRecording) {
+    recognition.stop();
+    isRecording = false;
+    btn.innerText = "🎤 Start Recording";
+    btn.classList.remove("recording");
+  } else {
+    recognition.start();
+    isRecording = true;
+    btn.innerText = "⏹ Stop Recording";
+    btn.classList.add("recording");
+  }
+}
+
+/* CLEAR */
+function clearBoard() {
+  const boardDisplay = document.getElementById("boardDisplay");
+  boardDisplay.innerHTML = '🎤 Click "Start Recording" to begin <br><span style="font-size:14px;">Allow microphone access</span>';
+  boardDisplay.style.color = "#888";
+  boardDisplay.style.fontSize = "18px";
+  boardDisplay.style.textAlign = "center";
+  boardDisplay.style.padding = "0";
+}
+</script>
+
+</body>
+</html>

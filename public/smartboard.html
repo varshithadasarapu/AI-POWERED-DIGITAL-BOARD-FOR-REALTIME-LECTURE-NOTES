@@ -1,0 +1,242 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Smart Board</title>
+<link rel="stylesheet" href="style.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/compromise@14.10.0/builds/compromise.js"></script>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-icon">🎓</div>
+    <div class="logo-text">
+      <span class="logo-title">AI Smart Board</span>
+      <span class="logo-sub">Classroom Assistant</span>
+    </div>
+  </div>
+  <div class="header-center">
+    <div class="status-pill" id="statusPill">
+      <span class="status-dot"></span>
+      <span id="statusText">Ready</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <select id="langSelect" class="lang-select">
+      <option value="en-IN">🇮🇳 English</option>
+      <option value="te-IN">🇮🇳 Telugu</option>
+      <option value="hi-IN">🇮🇳 Hindi</option>
+      <option value="en-US">🇺🇸 US English</option>
+      <option value="en-GB">🇬🇧 UK English</option>
+    </select>
+    <button class="btn-icon" onclick="toggleTheme()" title="Toggle Theme" id="themeBtn">🌙</button>
+    <div class="user-chip">
+      <div class="user-avatar" id="userAvatar">V</div>
+      <span id="userName">varshu</span>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN LAYOUT -->
+<div class="app-layout">
+
+  <!-- LEFT PANEL: Controls -->
+  <aside class="left-panel">
+
+    <!-- Voice Controls -->
+    <div class="panel-section">
+      <div class="section-title">🎤 Voice Control</div>
+      <button class="btn-primary" id="startBtn" onclick="startListening()">
+        <span class="btn-icon-inner">🎤</span> Start Listening
+      </button>
+      <button class="btn-danger" id="stopBtn" onclick="stopListening()" disabled>
+        <span class="btn-icon-inner">⏹️</span> Stop Listening
+      </button>
+      <button class="btn-secondary" onclick="testMic()">
+        <span class="btn-icon-inner">🔊</span> Test Mic
+      </button>
+    </div>
+
+    <!-- Drawing Tools -->
+    <div class="panel-section">
+      <div class="section-title">✍️ Smart Stylus</div>
+      <div class="tool-row">
+        <button class="tool-btn active" id="toolPen" onclick="setTool('pen')" title="Pen">✏️</button>
+        <button class="tool-btn" id="toolEraser" onclick="setTool('eraser')" title="Eraser">🧽</button>
+        <button class="tool-btn" id="toolLine" onclick="setTool('line')" title="Line">📏</button>
+        <button class="tool-btn" id="toolRect" onclick="setTool('rect')" title="Rectangle">⬜</button>
+        <button class="tool-btn" id="toolCircle" onclick="setTool('circle')" title="Circle">⭕</button>
+        <button class="tool-btn" id="toolText" onclick="setTool('text')" title="Text">T</button>
+      </div>
+
+      <div class="control-group">
+        <label class="ctrl-label">Color</label>
+        <input type="color" id="colorPicker" value="#2563eb" class="color-input"/>
+      </div>
+
+      <div class="control-group">
+        <label class="ctrl-label">Size <span id="sizeVal">4</span>px</label>
+        <input type="range" id="sizeSlider" min="1" max="40" value="4" class="range-input"
+          oninput="document.getElementById('sizeVal').textContent=this.value; brushSize=parseInt(this.value)"/>
+      </div>
+
+      <div class="control-group">
+        <label class="ctrl-label">Opacity <span id="opacityVal">100</span>%</label>
+        <input type="range" id="opacitySlider" min="10" max="100" value="100" class="range-input"
+          oninput="document.getElementById('opacityVal').textContent=this.value; brushOpacity=parseInt(this.value)/100"/>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="panel-section">
+      <div class="section-title">⚡ Actions</div>
+      <div class="action-grid">
+        <button class="action-btn" onclick="undoCanvas()" title="Undo">↩️ Undo</button>
+        <button class="action-btn" onclick="redoCanvas()" title="Redo">↪️ Redo</button>
+        <button class="action-btn" onclick="clearCanvas()" title="Clear">🧹 Clear</button>
+        <button class="action-btn" onclick="saveCanvas()" title="Save Image">🖼️ Save</button>
+        <button class="action-btn" onclick="exportPDF()" title="Export PDF">📄 PDF</button>
+        <button class="action-btn" onclick="clearOutput()" title="Clear Notes">📝 Reset</button>
+      </div>
+    </div>
+
+    <!-- Quick Commands -->
+    <div class="panel-section">
+      <div class="section-title">💡 Quick Commands</div>
+      <div class="quick-cmds">
+        <button class="cmd-chip" onclick="runCommand('explain photosynthesis')">Photosynthesis</button>
+        <button class="cmd-chip" onclick="runCommand('explain newton laws')">Newton Laws</button>
+        <button class="cmd-chip" onclick="runCommand('draw water cycle')">Water Cycle</button>
+        <button class="cmd-chip" onclick="runCommand('draw heart')">Draw Heart</button>
+        <button class="cmd-chip" onclick="runCommand('solve 2x + 5 = 15')">Solve Equation</button>
+        <button class="cmd-chip" onclick="runCommand('write notes on AI')">AI Notes</button>
+        <button class="cmd-chip" onclick="runCommand('draw flower')">Draw Flower</button>
+        <button class="cmd-chip" onclick="runCommand('explain ohm law')">Ohm Law</button>
+      </div>
+    </div>
+
+    <!-- TTS -->
+    <div class="panel-section">
+      <div class="section-title">🔊 Text to Speech</div>
+      <div class="tts-controls">
+        <button class="btn-secondary small" onclick="speakOutput()">▶ Speak</button>
+        <button class="btn-secondary small" onclick="stopSpeaking()">⏹ Stop</button>
+      </div>
+      <div class="control-group" style="margin-top:0.5rem">
+        <label class="ctrl-label">Speed</label>
+        <input type="range" id="ttsSpeed" min="0.5" max="2" step="0.1" value="1" class="range-input"/>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- CENTER: Canvas Board -->
+  <main class="board-area">
+    <div class="board-toolbar">
+      <span class="board-label">📋 Smart Board</span>
+      <div class="board-tools-right">
+        <button class="mini-btn" onclick="toggleGrid()">⊞ Grid</button>
+        <button class="mini-btn" onclick="setBg('white')">⬜ White</button>
+        <button class="mini-btn" onclick="setBg('#1a1a2e')">⬛ Dark</button>
+        <button class="mini-btn" onclick="setBg('#fef9c3')">🟡 Yellow</button>
+        <button class="mini-btn active" id="stylusToggle" onclick="toggleStylusMode()">✍️ Draw Mode</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <canvas id="mainCanvas"></canvas>
+      <canvas id="tempCanvas"></canvas>
+      <div class="canvas-overlay" id="canvasOverlay">
+        <div class="overlay-content">
+          <div class="overlay-icon">🎤</div>
+          <p>Say a command or click a Quick Command</p>
+          <p class="overlay-hint">Try: "Explain photosynthesis" or "Draw water cycle"</p>
+        </div>
+      </div>
+      <div id="gridOverlay" class="grid-overlay hidden"></div>
+    </div>
+
+    <!-- Voice Input Bar -->
+    <div class="voice-bar">
+      <div class="voice-indicator" id="voiceIndicator">
+        <div class="wave" id="wave1"></div>
+        <div class="wave" id="wave2"></div>
+        <div class="wave" id="wave3"></div>
+        <div class="wave" id="wave4"></div>
+        <div class="wave" id="wave5"></div>
+      </div>
+      <div class="voice-text" id="interimText">Start listening to see speech here...</div>
+      <button class="send-btn" onclick="processManualInput()" title="Process">➤</button>
+    </div>
+
+    <!-- Manual Input -->
+    <div class="manual-input-row">
+      <input type="text" id="manualInput" class="manual-input" placeholder="Or type a command: 'explain ohm law', 'solve x+5=10', 'draw circle'..."/>
+      <button class="btn-primary small" onclick="processManualInput()">Process ➤</button>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL: Output -->
+  <aside class="right-panel">
+    <div class="output-header">
+      <span class="section-title">📝 AI Output</span>
+      <div class="output-actions">
+        <button class="mini-btn" onclick="copyOutput()">📋 Copy</button>
+        <button class="mini-btn" onclick="clearOutput()">🗑️</button>
+      </div>
+    </div>
+
+    <!-- Intent Badge -->
+    <div class="intent-badge hidden" id="intentBadge">
+      <span id="intentIcon">🧠</span>
+      <span id="intentLabel">Analyzing...</span>
+    </div>
+
+    <!-- Output Content -->
+    <div class="output-content" id="outputContent">
+      <div class="output-placeholder">
+        <div class="ph-icon">🧠</div>
+        <p>AI responses will appear here</p>
+        <p class="ph-hint">Speak or type a command to get started</p>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="history-section">
+      <div class="section-title" style="margin-bottom:0.5rem">🕐 History</div>
+      <div class="history-list" id="historyList">
+        <p class="history-empty">No commands yet</p>
+      </div>
+    </div>
+
+    <!-- Quiz Section -->
+    <div class="quiz-section hidden" id="quizSection">
+      <div class="section-title">🧪 Quick Quiz</div>
+      <div id="quizContent"></div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+<script>
+// Load logged-in user from localStorage
+(function() {
+  try {
+    const user = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+    if (user.name) {
+      document.getElementById('userName').textContent = user.name;
+      document.getElementById('userAvatar').textContent = user.name.charAt(0).toUpperCase();
+    }
+  } catch(e) {}
+})();
+</script>
+</body>
+</html

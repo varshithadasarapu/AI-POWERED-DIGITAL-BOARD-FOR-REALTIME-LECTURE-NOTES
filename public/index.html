@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Digital Board - Transform Your Classroom</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #6B7FE3 0%, #7B6FD4 50%, #8B6FD4 100%);
+    font-family: 'Segoe UI', sans-serif;
+  }
+  .hero {
+    text-align: center;
+    color: white;
+  }
+  .logo { font-size: 3.5rem; margin-bottom: 0.5rem; }
+  h1 {
+    font-size: 3.5rem;
+    font-weight: 800;
+    margin-bottom: 1.2rem;
+    display: flex; align-items: center; justify-content: center; gap: 1rem;
+  }
+  p {
+    font-size: 1.25rem;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 2.5rem;
+  }
+  .btns { display: flex; gap: 1.2rem; justify-content: center; }
+  .btn-signin {
+    padding: 1rem 2.5rem;
+    border-radius: 50px;
+    background: white;
+    color: #5B6FD4;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    transition: transform 0.2s;
+  }
+  .btn-signin:hover { transform: scale(1.05); }
+  .btn-getstarted {
+    padding: 1rem 2.5rem;
+    border-radius: 50px;
+    background: transparent;
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border: 2px solid white;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .btn-getstarted:hover { transform: scale(1.05); }
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>🎓 AI Digital Board</h1>
+  <p>Transform Your Classroom with AI-Powered Smart Learning</p>
+  <div class="btns">
+    <button class="btn-signin" onclick="window.location.href='login.html'">Sign In</button>
+    <button class="btn-getstarted" onclick="window.location.href='register.html'">Get Started Free</button>
+  </div>
+</div>
+</body>
+</html>

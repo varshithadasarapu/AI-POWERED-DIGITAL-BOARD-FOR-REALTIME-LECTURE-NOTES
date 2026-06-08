@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Register - AI Digital Board</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  /* Left Panel */
+  .left {
+    flex: 1;
+    background: linear-gradient(135deg, #6B7FE3 0%, #8B6FD4 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    padding: 3rem;
+    text-align: center;
+  }
+  .left .logo { font-size: 5rem; margin-bottom: 1rem; }
+  .left h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; }
+  .left p { font-size: 1.1rem; color: rgba(255,255,255,0.85); margin-bottom: 2.5rem; line-height: 1.6; }
+  .feature { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; text-align: left; }
+  .feature .icon {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .feature span { font-size: 1rem; color: rgba(255,255,255,0.9); }
+
+  /* Right Panel */
+  .right {
+    flex: 1;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+  }
+  .form-box { width: 100%; max-width: 460px; }
+  .form-box h2 { font-size: 2rem; font-weight: 800; color: #1a1a2e; margin-bottom: 0.3rem; }
+  .form-box .subtitle { color: #888; font-size: 0.9rem; margin-bottom: 1.8rem; }
+  .form-box label { display: block; font-weight: 600; color: #333; margin-bottom: 0.4rem; font-size: 0.95rem; }
+  .role-select { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+  .role-btn {
+    flex: 1;
+    padding: 1.2rem;
+    border: 2px solid #ddd;
+    border-radius: 14px;
+    background: white;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #555;
+    transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+  }
+  .role-btn .emoji { font-size: 1.8rem; }
+  .role-btn.active {
+    border-color: #5B6FD4;
+    background: #f0f2ff;
+    color: #5B6FD4;
+  }
+  input[type="text"], input[type="email"], input[type="password"] {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: none;
+    background: #f0f2ff;
+    border-radius: 10px;
+    font-size: 1rem;
+    margin-bottom: 1.2rem;
+    color: #333;
+    outline: none;
+  }
+  input:focus { box-shadow: 0 0 0 2px #5B6FD4; }
+  .btn-create {
+    width: 100%;
+    padding: 1rem;
+    background: #5B6FD4;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 1.2rem;
+    transition: background 0.2s;
+  }
+  .btn-create:hover { background: #4a5bc4; }
+  .footer-text { text-align: center; color: #888; font-size: 0.9rem; }
+  .footer-text a { color: #5B6FD4; font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<!-- Left -->
+<div class="left">
+  <div class="logo">🎓</div>
+  <h1>AI Digital Board</h1>
+  <p>Join thousands of educators using AI to<br>create smarter, cleaner lecture notes in<br>real time.</p>
+  <div class="feature"><div class="icon">🎤</div><span>Voice-to-text with NLP filtering</span></div>
+  <div class="feature"><div class="icon">🌐</div><span>Multilingual support built-in</span></div>
+  <div class="feature"><div class="icon">💾</div><span>Save and download lecture notes</span></div>
+  <div class="feature"><div class="icon">✏️</div><span>Smart stylus drawing tools</span></div>
+</div>
+
+<!-- Right -->
+<div class="right">
+  <div class="form-box">
+    <h2>Create your account</h2>
+    <p class="subtitle">Free forever — no credit card required</p>
+
+    <label>I am registering as</label>
+    <div class="role-select">
+      <button class="role-btn active" onclick="selectRole(this)">
+        <span class="emoji">👨‍🏫🏫</span> Teacher
+      </button>
+      <button class="role-btn" onclick="selectRole(this)">
+        <span class="emoji">🎓</span> Student
+      </button>
+    </div>
+
+    <label>Full name</label>
+    <input type="text" placeholder="Enter your name" value="varshu"/>
+
+    <label>Email address</label>
+    <input type="email" placeholder="Enter your email" value="varshu20042@gmail.com"/>
+
+    <label>Password</label>
+    <input type="password" placeholder="Create a password" value="password123"/>
+
+    <button class="btn-create" onclick="window.location.href='login.html'">Create Account</button>
+    <p class="footer-text">Already have an account? <a href="login.html">Sign in</a></p>
+  </div>
+</div>
+
+<script>
+function selectRole(btn) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

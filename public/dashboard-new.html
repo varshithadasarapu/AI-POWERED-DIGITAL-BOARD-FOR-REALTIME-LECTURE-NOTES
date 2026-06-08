@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - AI Digital Board</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .canvas-container {
+      position: relative;
+      background: white;
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+    
+    #drawingCanvas {
+      display: block;
+      cursor: crosshair;
+      border-radius: 10px;
+    }
+    
+    .drawing-tools {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .color-picker {
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--border-color);
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    
+    .tool-btn {
+      padding: 8px 15px;
+      border: 1px solid var(--border-color);
+      background: white;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .tool-btn.active {
+      background: var(--primary-color);
+      color: white;
+    }
+    
+    .diagram-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+    
+    .diagram-item {
+      padding: 20px;
+      background: white;
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .diagram-item:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-3px);
+    }
+    
+    .voice-command-box {
+      background: #f0f8ff;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border-left: 4px solid var(--primary-color);
+    }
+    
+    .status-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    
+    .status-indicator.active {
+      background: #1cc88a;
+      animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+  </style>
+</head>
+<body class="theme-purple">
+
+<div class="dashboard">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h3>🎓 AI Board</h3>
+      <p id="userRole">Teacher</p>
+    </div>
+    
+    <div class="sidebar-menu">
+      <div class="menu-item active" onclick="showSection('board')">
+        <span class="menu-icon">📝</span>
+        <span>Digital Board</span>
+      </div>
+      <div class="menu-item" onclick="showSection('drawing')">
+        <span class="menu-icon">✏️</span>
+        <span>Drawing & Diagrams</span>
+      </div>
+      <div class="menu-item" onclick="showSection('history')">
+        <span class="menu-icon">📚</span>
+        <span>History</span>
+      </div>
+      <div class="menu-item" onclick="showSection('documents')">
+        <span class="menu-icon">💾</span>
+        <span>Saved Documents</span>
+      </div>
+      <div class="menu-item" onclick="showSection('settings')">
+        <span class="menu-icon">⚙️</span>
+        <span>Settings</span>
+      </div>
+      <div class="menu-item" onclick="logout()">
+        <span class="menu-icon">🚪</span>
+        <span>Logout</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2 id="sectionTitle">Digital Board</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="theme-switcher">
+          <div class="theme-btn active" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" onclick="changeTheme('purple')"></div>
+          <div class="theme-btn" style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);" onclick="changeTheme('dark')"></div>
+          <div class="theme-btn" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);" onclick="changeTheme('green')"></div>
+          <div class="theme-btn" style="background: linear-gradient(135deg, #f46b45 0%, #eea849 100%);" onclick="changeTheme('orange')"></div>
+        </div>
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <span id="userName">User</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content-area">
+      <!-- Board Section -->
+      <div id="board-section" class="content-section active">
+        <div class="board-container">
+          <div class="voice-command-box">
+            <strong>🎤 Voice Commands:</strong> Say "draw circle", "draw square", "draw triangle", "draw arrow", or "draw flowchart" to generate diagrams
+          </div>
+          
+          <div class="board-controls">
+            <div class="control-group">
+              <button class="btn-icon" id="recordBtn" onclick="toggleRecording()">
+                <span>🎤</span>
+                <span>Start Recording</span>
+              </button>
+              <button class="btn-icon" onclick="clearBoard()">
+                <span>🗑️</span>
+                <span>Clear</span>
+              </button>
+              <button class="btn-icon" onclick="saveCurrentDocument()">
+                <span>💾</span>
+                <span>Save</span>
+              </button>
+              <button class="btn-icon" onclick="shareDocument()">
+                <span>📤</span>
+                <span>Share</span>
+              </button>
+            </div>
+            
+            <div class="control-group">
+              <select class="language-select" id="inputLang">
+                <option value="en-US">🇺🇸 English</option>
+                <option value="es-ES">🇪🇸 Spanish</option>
+                <option value="fr-FR">🇫🇷 French</option>
+                <option value="de-DE">🇩🇪 German</option>
+                <option value="hi-IN">🇮🇳 Hindi</option>
+                <option value="zh-CN">🇨🇳 Chinese</option>
+                <option value="ja-JP">🇯🇵 Japanese</option>
+                <option value="ar-SA">🇸🇦 Arabic</option>
+              </select>
+              <span>→</span>
+              <select class="language-select" id="outputLang">
+                <option value="en">English</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+                <option value="hi">Hindi</option>
+                <option value="zh">Chinese</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="board-display" id="boardDisplay">
+            <div style="text-align: center; color: #999;">
+              <span class="status-indicator"></span>
+              Click "Start Recording" to begin transcription...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawing & Diagrams Section -->
+      <div id="drawing-section" class="content-section">
+        <div class="board-container">
+          <h3>✏️ Smart Drawing Board & Diagram Generator</h3>
+          
+          <div class="drawing-tools">
+            <button class="tool-btn active" onclick="setTool('pen')">🖊️ Pen</button>
+            <button class="tool-btn" onclick="setTool('eraser')">🧹 Eraser</button>
+            <button class="tool-btn" onclick="setTool('line')">📏 Line</button>
+            <button class="tool-btn" onclick="setTool('rectangle')">⬜ Rectangle</button>
+            <button class="tool-btn" onclick="setTool('circle')">⭕ Circle</button>
+            <input type="color" class="color-picker" id="colorPicker" value="#4e73df" onchange="setColor(this.value)">
+            <input type="range" min="1" max="20" value="3" id="brushSize" onchange="setBrushSize(this.value)">
+            <button class="btn-icon" onclick="clearCanvas()">🗑️ Clear Canvas</button>
+            <button class="btn-icon" onclick="saveDrawing()">💾 Save Drawing</button>
+          </div>
+          
+          <div class="canvas-container">
+            <canvas id="drawingCanvas" width="1000" height="500"></canvas>
+          </div>
+          
+          <h3 style="margin-top: 30px;">🎨 Quick Diagram Generator</h3>
+          <p>Click on any diagram to insert it into your board</p>
+          
+          <div class="diagram-gallery">
+            <div class="diagram-item" onclick="insertDiagram('circle')">
+              <svg width="100" height="100" viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="80" fill="#4e73df" />
+              </svg>
+              <p>Circle</p>
+            </div>
+            <div class="diagram-item" onclick="insertDiagram('square')">
+              <svg width="100" height="100" viewBox="0 0 200 200">
+                <rect x="20" y="20" width="160" height="160" fill="#1cc88a" />
+              </svg>
+              <p>Square</p>
+            </div>
+            <div class="diagram-item" onclick="insertDiagram('triangle')">
+              <svg width="100" height="100" viewBox="0 0 200 200">
+                <polygon points="100,20 20,180 180,180" fill="#f6c23e" />
+              </svg>
+              <p>Triangle</p>
+            </div>
+            <div class="diagram-item" onclick="insertDiagram('arrow')">
+              <svg width="100" height="100" viewBox="0 0 200 200">
+                <path d="M20,100 L150,100 L150,70 L200,115 L150,160 L150,130 L20,130 Z" fill="#e74a3b" />
+              </svg>
+              <p>Arrow</p>
+            </div>
+            <div class="diagram-item" onclick="insertDiagram('flowchart')">
+              <svg width="100" height="100" viewBox="0 0 200 200">
+                <rect x="50" y="20" width="100" height="50" fill="#4e73df" />
+                <path d="M100,70 L100,100" stroke="#000" stroke-width="2" />
+                <rect x="50" y="100" width="100" height="50" fill="#1cc88a" />
+              </svg>
+              <p>Flowchart</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History Section -->
+      <div id="history-section" class="content-section">
+        <div class="history-list" id="historyList">
+          <div style="text-align: center; padding: 40px; color: #999;">
+            No history yet. Start recording to create history.
+          </div>
+        </div>
+      </div>
+
+      <!-- Documents Section -->
+      <div id="documents-section" class="content-section">
+        <div style="margin-bottom: 20px;">
+          <button class="btn btn-primary" onclick="showSection('board')">
+            + Create New Document
+          </button>
+        </div>
+        <div class="documents-grid" id="documentsGrid">
+          <div style="text-align: center; padding: 40px; color: #999; grid-column: 1/-1;">
+            No saved documents yet.
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Section -->
+      <div id="settings-section" class="content-section">
+        <div class="settings-container">
+          <div class="settings-group">
+            <h3>🎤 Audio Settings</h3>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Noise Cancellation</div>
+                <div class="setting-description">Remove background noise from recordings</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" checked id="noiseCancellation">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Filter Casual Speech (NLP)</div>
+                <div class="setting-description">Remove filler words like um, uh, like using AI</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" checked id="filterSpeech">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>📺 Display Settings</h3>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Real-time Display</div>
+                <div class="setting-description">Show transcription as you speak</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Auto-save</div>
+                <div class="setting-description">Automatically save transcriptions</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>🌍 Language Settings</h3>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Auto-translate</div>
+                <div class="setting-description">Automatically translate to selected language</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>👤 Account</h3>
+            <div class="form-group">
+              <label>Name</label>
+              <input type="text" class="form-control" id="settingsName" placeholder="Your name">
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" class="form-control" id="settingsEmail" placeholder="Your email" readonly>
+            </div>
+            <button class="btn btn-primary">Update Profile</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Save Document Modal -->
+<div id="saveModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Save Document</h3>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="form-group">
+      <label>Document Title</label>
+      <input type="text" class="form-control" id="docTitle" placeholder="Enter document title">
+    </div>
+    <button class="btn btn-primary" onclick="confirmSave()">Save Document</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="dashboard-app.js"></script>
+
+</body>
+</html>

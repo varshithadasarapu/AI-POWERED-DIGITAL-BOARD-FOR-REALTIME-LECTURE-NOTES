@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Digital Board - Working Version</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .speech-status {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #28a745;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      display: none;
+      z-index: 1000;
+    }
+    .record-btn {
+      background: #4e73df;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 10px;
+      font-size: 1.1em;
+      cursor: pointer;
+      margin: 10px;
+    }
+    .record-btn.recording {
+      background: #dc3545;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    .board-area {
+      background: white;
+      border: 2px solid #e3e6f0;
+      border-radius: 10px;
+      padding: 20px;
+      min-height: 400px;
+      margin: 20px 0;
+    }
+    .casual-words {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      padding: 10px;
+      border-radius: 5px;
+      margin: 10px 0;
+      font-size: 0.9em;
+    }
+    .clean-text {
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      padding: 15px;
+      border-radius: 5px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body class="theme-purple">
+
+<div class="speech-status" id="speechStatus">🎤 Listening...</div>
+
+<div class="dashboard">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h3>🎓 AI Board</h3>
+      <p>Teacher</p>
+    </div>
+    <div class="sidebar-menu">
+      <div class="menu-item active">
+        <span class="menu-icon">📝</span>
+        <span>Smart Board</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>AI-Powered Smart Board</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="theme-switcher">
+          <div class="theme-btn active" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" onclick="changeTheme('purple')"></div>
+          <div class="theme-btn" style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);" onclick="changeTheme('dark')"></div>
+          <div class="theme-btn" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);" onclick="changeTheme('green')"></div>
+          <div class="theme-btn" style="background: linear-gradient(135deg, #f46b45 0%, #eea849 100%);" onclick="changeTheme('orange')"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <div style="text-align: center; margin: 20px 0;">
+        <button class="record-btn" id="recordBtn" onclick="toggleRecording()">🎤 Start Recording</button>
+        <button class="record-btn" onclick="clearBoard()">🗑️ Clear</button>
+        <button class="record-btn" onclick="saveNotes()">💾 Save</button>
+      </div>
+
+      <div class="board-area" id="boardArea">
+        <div style="text-align: center; color: #999; padding: 40px;">
+          <h3>🎤 Click "Start Recording" to begin</h3>
+          <p>Speak naturally - AI will remove filler words automatically</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let isRecording = false;
+let recognition = null;
+let allText = '';
+
+// Initialize speech recognition
+function initSpeech() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert('Speech recognition not supported. Use Chrome or Edge browser.');
+    return false;
+  }
+
+  recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+
+  recognition.onstart = () => {
+    console.log('Speech started');
+    document.getElementById('speechStatus').style.display = 'block';
+    document.getElementById('recordBtn').classList.add('recording');
+    document.getElementById('recordBtn').innerHTML = '⏹️ Stop Recording';
+  };
+
+  recognition.onresult = (event) => {
+    let finalTranscript = '';
+    let interimTranscript = '';
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalTranscript += transcript + ' ';
+      } else {
+        interimTranscript += transcript;
+      }
+    }
+
+    if (finalTranscript) {
+      allText += finalTranscript;
+      processAndDisplay();
+    }
+
+    // Show current speech
+    updateDisplay(interimTranscript);
+  };
+
+  recognition.onerror = (event) => {
+    console.error('Speech error:', event.error);
+    stopRecording();
+    
+    let errorMsg = 'Speech recognition error';
+    if (event.error === 'not-allowed') {
+      errorMsg = 'Microphone access denied. Please allow microphone access.';
+    } else if (event.error === 'no-speech') {
+      errorMsg = 'No speech detected. Please speak louder.';
+    }
+    
+    document.getElementById('boardArea').innerHTML = `
+      <div style="text-align: center; color: #e74a3b; padding: 40px;">
+        <h3>⚠️ ${errorMsg}</h3>
+        <button onclick="location.reload()" style="background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 5px; margin-top: 15px; cursor: pointer;">
+          🔄 Try Again
+        </button>
+      </div>
+    `;
+  };
+
+  recognition.onend = () => {
+    console.log('Speech ended');
+    if (isRecording) {
+      // Restart if still recording
+      setTimeout(() => recognition.start(), 100);
+    }
+  };
+
+  return true;
+}
+
+function toggleRecording() {
+  if (!recognition && !initSpeech()) return;
+
+  if (isRecording) {
+    stopRecording();
+  } else {
+    startRecording();
+  }
+}
+
+function startRecording() {
+  try {
+    recognition.start();
+    isRecording = true;
+  } catch (err) {
+    console.error('Start error:', err);
+    alert('Could not start recording: ' + err.message);
+  }
+}
+
+function stopRecording() {
+  if (recognition) {
+    recognition.stop();
+  }
+  isRecording = false;
+  
+  document.getElementById('speechStatus').style.display = 'none';
+  document.getElementById('recordBtn').classList.remove('recording');
+  document.getElementById('recordBtn').innerHTML = '🎤 Start Recording';
+  
+  if (allText) {
+    processAndDisplay();
+  }
+}
+
+function processAndDisplay(interimText = '') {
+  if (!allText && !interimText) return;
+
+  // Remove casual words and filler words
+  const casualWords = removeCasualWords(allText);
+  const cleanText = casualWords.clean;
+  const removedWords = casualWords.removed;
+
+  let html = '';
+  
+  if (cleanText) {
+    html += `<div class="clean-text">
+      <h4>📝 Clean Notes:</h4>
+      <p>${cleanText}</p>
+    </div>`;
+  }
+
+  if (removedWords.length > 0) {
+    html += `<div class="casual-words">
+      <strong>🤖 Removed casual words:</strong> ${removedWords.join(', ')}
+    </div>`;
+  }
+
+  if (interimText) {
+    html += `<div style="color: #6c757d; font-style: italic; padding: 10px; border-left: 3px solid #007bff;">
+      <strong>Speaking:</strong> ${interimText}
+    </div>`;
+  }
+
+  document.getElementById('boardArea').innerHTML = html || `
+    <div style="text-align: center; color: #999; padding: 40px;">
+      <h3>🎤 Listening for speech...</h3>
+      <p>Start speaking to see your notes appear here</p>
+    </div>
+  `;
+}
+
+function updateDisplay(interimText) {
+  processAndDisplay(interimText);
+}
+
+function removeCasualWords(text) {
+  if (!text) return { clean: '', removed: [] };
+
+  // Comprehensive list of casual words and filler words
+  const casualWords = [
+    'um', 'uh', 'er', 'ah', 'like', 'you know', 'i mean', 'basically', 'actually', 
+    'literally', 'totally', 'really', 'very', 'quite', 'pretty', 'sort of', 
+    'kind of', 'i think', 'i guess', 'maybe', 'probably', 'perhaps', 'well',
+    'so', 'anyway', 'anyhow', 'by the way', 'i suppose', 'i believe', 'in my opinion',
+    'to be honest', 'frankly', 'honestly', 'obviously', 'clearly', 'definitely',
+    'absolutely', 'certainly', 'surely', 'indeed', 'of course', 'naturally',
+    'hmm', 'hm', 'oh', 'okay', 'ok', 'right', 'alright', 'yeah', 'yes', 'yep',
+    'nah', 'nope', 'whatever', 'stuff', 'things', 'something like that',
+    'and stuff', 'or whatever', 'and all that', 'and everything', 'and so on',
+    'etc', 'etcetera', 'blah blah', 'yadda yadda', 'this and that'
+  ];
+
+  const words = text.toLowerCase().split(/\s+/);
+  const removed = [];
+  const clean = [];
+
+  words.forEach(word => {
+    // Remove punctuation for comparison
+    const cleanWord = word.replace(/[^\w]/g, '');
+    
+    if (casualWords.includes(cleanWord) || casualWords.includes(word)) {
+      removed.push(word);
+    } else if (cleanWord.length > 0) {
+      clean.push(word);
+    }
+  });
+
+  // Join and clean up the text
+  let cleanText = clean.join(' ');
+  
+  // Fix spacing and punctuation
+  cleanText = cleanText.replace(/\s+/g, ' ').trim();
+  cleanText = cleanText.replace(/\s+([,.!?])/g, '$1');
+  
+  // Capitalize first letter of sentences
+  cleanText = cleanText.replace(/(^|\. )([a-z])/g, (match, p1, p2) => p1 + p2.toUpperCase());
+
+  return {
+    clean: cleanText,
+    removed: [...new Set(removed)] // Remove duplicates
+  };
+}
+
+function clearBoard() {
+  if (confirm('Clear all content?')) {
+    allText = '';
+    document.getElementById('boardArea').innerHTML = `
+      <div style="text-align: center; color: #999; padding: 40px;">
+        <h3>🎤 Click "Start Recording" to begin</h3>
+        <p>Board cleared. Ready for new content.</p>
+      </div>
+    `;
+  }
+}
+
+function saveNotes() {
+  if (!allText) {
+    alert('Nothing to save. Start recording first.');
+    return;
+  }
+  
+  const cleanNotes = removeCasualWords(allText).clean;
+  const blob = new Blob([cleanNotes], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ai-notes-' + new Date().toISOString().slice(0, 10) + '.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function changeTheme(theme) {
+  document.body.className = 'theme-' + theme;
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('AI Digital Board loaded');
+  initSpeech();
+});
+</script>
+
+</body>
+</html>
